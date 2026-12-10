@@ -1,55 +1,51 @@
+import { useTranslation } from "react-i18next";
 import useUpload from "../hooks/useUpload.js";
 import { Link } from "react-router-dom";
 import { UploadCloud } from "lucide-react";
 import { ArrowLeft } from "lucide-react";
-import { consumerApi } from "../services/consumerApi";
+import { useDispatch, useSelector } from "react-redux";
+import { submitConsumerUpload } from "../services/uploadSlice";
 import PropTypes from "prop-types";
-function Upload({ refresh, resubmit }) {
-  const {
-    nav,
-    id,
-    title,
-    setTitle,
-    file,
-    url,
-    error,
-    setError,
-    pick,
-    isSubmitting,
-    setIsSubmitting,
-  } = useUpload({
-    refresh,
-    resubmit,
-  });
+function Upload({ resubmit }) {
+  const { t } = useTranslation();
+  const dispatch = useDispatch();
+  const sessionVersion = useSelector((state) => state.auth.sessionVersion);
+  const isSubmitting = useSelector(
+    (state) => state.consumerUpload.status === "uploading",
+  );
+  const { nav, id, title, setTitle, file, url, error, setError, pick } =
+    useUpload({
+      resubmit,
+    });
   return (
     <div className="fr-page fr-form-page">
       <Link className="fr-back" to={resubmit ? "/my-videos" : "/"}>
-        <ArrowLeft size={16} /> Quay lại
+        <ArrowLeft size={16} />
+        {t("consumer.common.back")}
       </Link>
-      <span className="fr-eyebrow">CHIA SẺ KHOẢNH KHẮC</span>
-      <h1>{resubmit ? "Gửi lại video" : "Đăng video mới"}</h1>
-      <p>Mỗi câu chuyện đều có một nơi thuộc về.</p>
+      <span className="fr-eyebrow">{t("consumer.upload.eyebrow")}</span>
+      <h1>
+        {resubmit ? t("consumer.upload.resubmit") : t("consumer.upload.title")}
+      </h1>
+      <p>{t("consumer.upload.description")}</p>
       <form
-        onSubmit={async (e) => {
+        onSubmit={(e) => {
           e.preventDefault();
           if (!resubmit && !file) {
-            setError("Vui lòng chọn video.");
+            setError(t("consumer.upload.required"));
             return;
           }
-          if (file && error) return;
-          if (isSubmitting) return;
-          setIsSubmitting(true);
-          try {
-            await (resubmit
-              ? consumerApi.resubmit(id, title.trim(), file)
-              : consumerApi.upload(title.trim(), file));
-            refresh();
-            nav("/my-videos");
-          } catch (error) {
-            setError(error.message || "Không thể gửi video.");
-          } finally {
-            setIsSubmitting(false);
-          }
+          if (error || isSubmitting || !title.trim() || (resubmit && !id))
+            return;
+          dispatch(
+            submitConsumerUpload({
+              title: title.trim(),
+              file: file || undefined,
+              videoId: resubmit ? id : undefined,
+              sessionVersion,
+            }),
+          );
+          nav("/my-videos");
         }}
       >
         <label
@@ -66,23 +62,18 @@ function Upload({ refresh, resubmit }) {
               controls
               onLoadedMetadata={(e) => {
                 let d = e.currentTarget.duration;
-                if (d < 5 || d > 180)
-                  setError("Video phải dài từ 5 giây đến 3 phút.");
+                if (d < 5 || d > 180) setError(t("consumer.upload.duration"));
               }}
-              onError={() =>
-                setError(
-                  "Trình duyệt không đọc được video này. Hãy thử MP4 khác.",
-                )
-              }
+              onError={() => setError(t("consumer.upload.unreadable"))}
             />
           ) : (
             <>
               <span>
                 <UploadCloud size={28} />
               </span>
-              <b>Chọn video để tải lên</b>
-              <small>hoặc kéo và thả video vào đây</small>
-              <em>MP4 hoặc MOV · 5 giây – 3 phút · tối đa 300 MB</em>
+              <b>{t("consumer.upload.choose")}</b>
+              <small>{t("consumer.upload.drop")}</small>
+              <em>{t("consumer.upload.formats")}</em>
             </>
           )}
           <input
@@ -93,29 +84,27 @@ function Upload({ refresh, resubmit }) {
         </label>
         {file && <p>{file.name}</p>}
         <label>
-          Tiêu đề video <small>{title.length}/60</small>
+          {t("consumer.upload.videoTitle")}
+          <small>{title.length}/60</small>
           <input
             required
             maxLength={60}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="Thêm một dòng mô tả cho video..."
+            placeholder={t("consumer.upload.placeholder")}
           />
         </label>
-        <div className="fr-note">
-          ✦ &nbsp; Video của bạn sẽ được xét duyệt trước khi xuất hiện trên
-          FlashReel.
-        </div>
+        <div className="fr-note">{t("consumer.upload.reviewNote")}</div>
         {error && <p className="fr-error">{error}</p>}
         <button
           className="fr-primary"
           disabled={isSubmitting || !!error || !title.trim()}
         >
           {isSubmitting
-            ? "Đang gửi..."
+            ? t("consumer.upload.submitting")
             : resubmit
-              ? "Gửi lại để duyệt"
-              : "Gửi video để duyệt"}{" "}
+              ? t("consumer.upload.resubmitReview")
+              : t("consumer.upload.submitReview")}{" "}
           <span>→</span>
         </button>
       </form>
@@ -123,7 +112,6 @@ function Upload({ refresh, resubmit }) {
   );
 }
 Upload.propTypes = {
-  refresh: PropTypes.func,
   resubmit: PropTypes.bool,
 };
 export default Upload;

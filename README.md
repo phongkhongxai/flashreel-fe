@@ -4,10 +4,10 @@ React + Vite admin website for the FlashReel MVP video review workflow.
 
 ## Repositories
 
-| Component | Repository |
-|-----------|------------|
-| 🖥 Backend | https://github.com/phongkhongxai/flashreel-be |
-| 🌐 Frontend | https://github.com/phongkhongxai/flashreel-fe |
+| Component      | Repository                                         |
+| -------------- | -------------------------------------------------- |
+| 🖥 Backend      | https://github.com/phongkhongxai/flashreel-be      |
+| 🌐 Frontend    | https://github.com/phongkhongxai/flashreel-fe      |
 | 📱 Android app | https://github.com/phongkhongxai/flashreel-android |
 
 ## Internationalization
@@ -74,3 +74,13 @@ Admin moderation uses `/admin/videos` with offset pagination. Backend does not p
 Consumer routes use the backend configured by VITE_API_BASE_URL. Feed, latest videos, my videos and comments use cursor pagination. Signed media URLs are used directly.
 
 Run API contract tests with `node --test tests/api-integration.test.mjs`.
+
+## Consumer state
+
+Redux Toolkit stores the shared authentication state, while RTK Query caches
+consumer videos, comments and profiles. The existing HTTP client remains
+responsible for authentication and token refresh. Consumer media controls,
+forms and the selected language retain their local or i18next state.
+
+Run all tests with `npm test` and check the Redux TypeScript modules with
+`npm run typecheck`.

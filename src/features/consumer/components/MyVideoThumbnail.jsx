@@ -1,10 +1,13 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Play } from "lucide-react";
 import PropTypes from "prop-types";
-import { consumerApi } from "../services/consumerApi";
+import useMediaRefresh from "../hooks/useMediaRefresh";
 
 export default function MyVideoThumbnail({ video, index }) {
+  const refreshMedia = useMediaRefresh();
+  const { t } = useTranslation();
   const [coverUrl, setCoverUrl] = useState(video.coverUrl || "");
   const attemptedRefresh = useRef(false);
 
@@ -20,7 +23,7 @@ export default function MyVideoThumbnail({ video, index }) {
     }
     attemptedRefresh.current = true;
     try {
-      const refreshed = await consumerApi.getVideo(video.id);
+      const refreshed = await refreshMedia("video", video.id);
       setCoverUrl(
         refreshed.coverUrl && refreshed.coverUrl !== coverUrl
           ? refreshed.coverUrl
@@ -35,7 +38,7 @@ export default function MyVideoThumbnail({ video, index }) {
     <Link
       className={`fr-thumb thumb-${index}`}
       to={`/my-videos/${encodeURIComponent(video.id)}`}
-      aria-label={`Xem video ${video.title}`}
+      aria-label={t("consumer.video.watchTitle", { title: video.title })}
     >
       {coverUrl && (
         <img src={coverUrl} alt="" loading="lazy" onError={handleCoverError} />

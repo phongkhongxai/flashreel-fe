@@ -1,23 +1,29 @@
+import { useTranslation } from "react-i18next";
 import { useEffect } from "react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useParams } from "react-router-dom";
-import { consumerApi } from "../services/consumerApi";
-function useUpload({ refresh, resubmit }) {
+import { useSelector } from "react-redux";
+import { useVideoQuery } from "../services/consumerRtkApi";
+function useUpload({ resubmit }) {
+  const { t } = useTranslation();
   const nav = useNavigate(),
     { id } = useParams(),
     [title, setTitle] = useState(""),
     [file, setFile] = useState(null),
     [url, setUrl] = useState(""),
-    [error, setError] = useState(""),
-    [isSubmitting, setIsSubmitting] = useState(false);
+    [error, setError] = useState("");
+  const sessionVersion = useSelector((state) => state.auth.sessionVersion);
+  const existing = useVideoQuery(
+    { id, sessionVersion },
+    { skip: !resubmit || !id },
+  );
   useEffect(() => {
-    if (resubmit)
-      consumerApi
-        .getVideo(id)
-        .then((v) => setTitle(v.title || ""))
-        .catch((e) => setError(e.message));
-  }, [id, resubmit]);
+    if (existing.currentData) setTitle(existing.currentData.title || "");
+  }, [existing.currentData?.id]);
+  useEffect(() => {
+    if (existing.error) setError(existing.error.message);
+  }, [existing.error]);
   useEffect(() => {
     if (!file) {
       setUrl("");
@@ -31,11 +37,11 @@ function useUpload({ refresh, resubmit }) {
     setError("");
     if (!f) return;
     if (!/\.(mp4|mov)$/i.test(f.name)) {
-      setError("Vui lòng chọn video MP4 hoặc MOV.");
+      setError(t("consumer.upload.fileType"));
       return;
     }
     if (f.size > 300 * 1024 * 1024) {
-      setError("Video không được vượt quá 300 MB.");
+      setError(t("consumer.upload.fileSize"));
       return;
     }
     setFile(f);
@@ -50,8 +56,6 @@ function useUpload({ refresh, resubmit }) {
     error,
     setError,
     pick,
-    isSubmitting,
-    setIsSubmitting,
   };
 }
 export default useUpload;

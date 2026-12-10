@@ -21,8 +21,4 @@ export type ConsumerVideo = {
   followed: boolean;
   comments: Comment[];
 };
-export type CursorPage<T> = {
-  items: T[];
-  nextCursor: string | null;
-  hasNext: boolean;
-};
+export type { CursorPage } from "./api";

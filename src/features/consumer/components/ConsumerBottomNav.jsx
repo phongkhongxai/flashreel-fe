@@ -1,30 +1,38 @@
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { Home } from "lucide-react";
+import { MessageCircle } from "lucide-react";
 import { Plus } from "lucide-react";
 import { Clapperboard } from "lucide-react";
 import { UserRound } from "lucide-react";
 import PropTypes from "prop-types";
-function ConsumerBottomNav({ requireUser }) {
+import LanguageSelector from "./LanguageSelector";
+import ThemeToggle from "../../../theme/ThemeToggle";
+function ConsumerBottomNav({ requireUser, chatEnabled, unread, theme, toggleTheme }) {
+  const { t } = useTranslation();
   return (
     <nav className="fr-bottom">
       <Link to="/">
         <Home />
-        <span>Trang chủ</span>
+        <span>{t("consumer.common.home")}</span>
       </Link>
+      {chatEnabled && <Link to="/messages"><MessageCircle /><span>{t("chat.title")} {unread || ""}</span></Link>}
       <button onClick={() => requireUser("/upload")}>
         <span className="fr-plus">
           <Plus />
         </span>
-        <span>Đăng video</span>
+        <span>{t("consumer.common.upload")}</span>
       </button>
       <button onClick={() => requireUser("/my-videos")}>
         <Clapperboard />
-        <span>Video của tôi</span>
+        <span>{t("consumer.common.myVideos")}</span>
       </button>
       <button onClick={() => requireUser("/profile")}>
         <UserRound />
-        <span>Hồ sơ</span>
+        <span>{t("consumer.common.profile")}</span>
       </button>
+      <LanguageSelector variant="navigation" />
+      <ThemeToggle theme={theme} onToggle={toggleTheme} compact />
     </nav>
   );
 }

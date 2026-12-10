@@ -1,31 +1,32 @@
+import { useTranslation } from "react-i18next";
 import useMyVideos from "../hooks/useMyVideos.js";
 import { Link } from "react-router-dom";
 import MyVideoThumbnail from "./MyVideoThumbnail.jsx";
 import { statuses } from "../constants/statuses.js";
-import PropTypes from "prop-types";
-function MyVideos({ version }) {
+function MyVideos() {
+  const { t } = useTranslation();
   const { items, filter, setFilter, page, loading, error, loadMore } =
-    useMyVideos({
-      version,
-    });
+    useMyVideos();
   return (
     <div className="fr-page">
-      <span className="fr-eyebrow">KHÔNG GIAN CỦA BẠN</span>
-      <h1>Video của tôi</h1>
-      <p>Theo dõi hành trình của những câu chuyện bạn chia sẻ.</p>
+      <span className="fr-eyebrow">{t("consumer.common.yourSpace")}</span>
+      <h1>{t("consumer.common.myVideos")}</h1>
+      <p>{t("consumer.myVideos.description")}</p>
       <div className="fr-filter">
-        {[["ALL", "Tất cả"], ...Object.entries(statuses)].map(([v, l]) => (
-          <button
-            className={filter === v ? "selected" : ""}
-            onClick={() => setFilter(v)}
-            key={v}
-          >
-            {l}
-          </button>
-        ))}
+        {[["ALL", "consumer.myVideos.all"], ...Object.entries(statuses)].map(
+          ([v, l]) => (
+            <button
+              className={filter === v ? "selected" : ""}
+              onClick={() => setFilter(v)}
+              key={v}
+            >
+              {t(l)}
+            </button>
+          ),
+        )}
       </div>
       {error && <p className="fr-error">{error}</p>}
-      {loading && <p>Đang tải...</p>}
+      {loading && <p>{t("consumer.common.loading")}</p>}
       <div className="fr-video-list">
         {items
           .filter((v) => filter === "ALL" || v.status === filter)
@@ -34,19 +35,19 @@ function MyVideos({ version }) {
               <MyVideoThumbnail video={v} index={i} />
               <div>
                 <span className={"fr-status " + v.status}>
-                  {statuses[v.status]}
+                  {t(statuses[v.status], { defaultValue: v.status })}
                 </span>
                 <h3>
                   <Link to={`/my-videos/${encodeURIComponent(v.id)}`}>
                     {v.title}
                   </Link>
                 </h3>
-                <small>Video của bạn · FlashReel</small>
+                <small>{t("consumer.myVideos.credit")}</small>
                 {v.status === "REJECTED" && (
                   <p className="fr-error">
                     {v.reason}{" "}
                     <Link to={"/my-videos/" + v.id + "/resubmit"}>
-                      Gửi lại →
+                      {t("consumer.myVideos.resubmit")}
                     </Link>
                   </p>
                 )}
@@ -58,19 +59,17 @@ function MyVideos({ version }) {
           !items.filter((v) => filter === "ALL" || v.status === filter)
             .length && (
             <div className="fr-empty">
-              Chưa có video nào. <Link to="/upload">Đăng video đầu tiên</Link>
+              {t("consumer.common.noVideos")}{" "}
+              <Link to="/upload">{t("consumer.myVideos.firstUpload")}</Link>
             </div>
           )}
       </div>
       {page.hasNext && (
         <button className="fr-outline" disabled={loading} onClick={loadMore}>
-          Xem thêm
+          {t("consumer.common.loadMore")}
         </button>
       )}
     </div>
   );
 }
-MyVideos.propTypes = {
-  version: PropTypes.number,
-};
 export default MyVideos;

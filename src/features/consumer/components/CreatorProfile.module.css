@@ -4,6 +4,10 @@
   padding: 38px 48px 100px;
   color: #171b24;
 }
+:global(html[data-theme="dark"]) .page { color: #edf1f7; }
+:global(html[data-theme="dark"]) .bio { color: #bbc5d3; }
+:global(html[data-theme="dark"]) .secondary,
+:global(html[data-theme="dark"]) .loadMore { background: #293344; color: #edf1f7; border-color: #455167; }
 .back {
   display: inline-flex;
   align-items: center;

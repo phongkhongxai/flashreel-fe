@@ -1,7 +1,9 @@
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { forgotPassword, resetPassword } from "../../../services/authApi";
 export default function PasswordRecovery() {
+  const { t } = useTranslation();
   const [email, setEmail] = useState(""),
     [code, setCode] = useState(""),
     [password, setPassword] = useState(""),
@@ -11,10 +13,10 @@ export default function PasswordRecovery() {
   return (
     <div className="fr-page fr-form-page">
       <Link className="fr-back" to="/login">
-        ← Quay lại đăng nhập
+        {t("consumer.recovery.back")}
       </Link>
-      <h1>Đặt lại mật khẩu</h1>
-      <p>Nhập email để yêu cầu mã đặt lại mật khẩu.</p>
+      <h1>{t("consumer.recovery.title")}</h1>
+      <p>{t("consumer.recovery.description")}</p>
       <form
         onSubmit={async (e) => {
           e.preventDefault();
@@ -23,20 +25,18 @@ export default function PasswordRecovery() {
             if (!requested) {
               await forgotPassword(email);
               setRequested(true);
-              setMessage(
-                "Nếu tài khoản đủ điều kiện, yêu cầu đã được tiếp nhận.",
-              );
+              setMessage(t("consumer.recovery.requested"));
             } else {
               await resetPassword(email, code, password);
-              setMessage("Mật khẩu đã được đặt lại. Bạn có thể đăng nhập.");
+              setMessage(t("consumer.recovery.success"));
             }
           } catch (err) {
-            setError(err.message || "Không thể hoàn tất yêu cầu.");
+            setError(err.message || t("consumer.recovery.failed"));
           }
         }}
       >
         <label>
-          Email
+          {t("consumer.common.email")}
           <input
             type="email"
             required
@@ -47,7 +47,7 @@ export default function PasswordRecovery() {
         {requested && (
           <>
             <label>
-              Mã xác minh
+              {t("consumer.common.code")}
               <input
                 required
                 inputMode="numeric"
@@ -57,7 +57,7 @@ export default function PasswordRecovery() {
               />
             </label>
             <label>
-              Mật khẩu mới
+              {t("consumer.recovery.newPassword")}
               <input
                 type="password"
                 required
@@ -72,7 +72,9 @@ export default function PasswordRecovery() {
         {error && <p className="fr-error">{error}</p>}
         {message && <p>{message}</p>}
         <button className="fr-primary">
-          {requested ? "Đặt lại mật khẩu" : "Yêu cầu mã"}
+          {requested
+            ? t("consumer.recovery.title")
+            : t("consumer.recovery.requestCode")}
         </button>
       </form>
     </div>

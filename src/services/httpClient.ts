@@ -1,7 +1,7 @@
 import { getApiBaseUrl } from "../config/env";
 import { tokenStore } from "../auth/tokenStore";
 import { ApiError, ApiResponse } from "../types/api";
-type RequestOptions = {
+export type RequestOptions = {
   method?: string;
   body?: unknown;
   query?: Record<string, string | number | boolean | undefined | null>;

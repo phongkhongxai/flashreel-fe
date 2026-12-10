@@ -1,35 +1,53 @@
+import { useTranslation } from "react-i18next";
 import Avatar from "../../../components/Avatar";
 import useProfile from "../hooks/useProfile.js";
 import { LogOut } from "lucide-react";
 import { Globe } from "lucide-react";
-import { getMyProfile, updateMyProfile } from "../../../services/userApi";
+import { updateMyProfile } from "../../../services/userApi";
+import { useSelector, useStore } from "react-redux";
+import { tokenStore } from "../../../auth/tokenStore";
+import {
+  consumerRtkApi,
+  patchVideos,
+  useMyProfileQuery,
+} from "../services/consumerRtkApi";
 import {
   requestAccountCancellation,
   confirmAccountCancellation,
 } from "../../../services/accountApi";
 import PropTypes from "prop-types";
-function Profile({ user, setUser, refresh, language, setLanguage, logout }) {
+import LanguageSelector from "./LanguageSelector";
+function Profile({ user, setUser, logout }) {
+  const { t } = useTranslation();
+  const store = useStore();
+  const { sessionVersion, isAuthenticated } = useSelector(
+    (state) => state.auth,
+  );
+  const profileQuery = useMyProfileQuery(
+    { sessionVersion },
+    { skip: !isAuthenticated },
+  );
+  const profile = profileQuery.currentData || user;
   const { nav, name, setName, avatar, setAvatar, edit, setEdit } = useProfile({
     user,
     setUser,
-    refresh,
-    language,
-    setLanguage,
   });
   return (
     <div className="fr-page fr-profile">
-      <span className="fr-eyebrow">KHÔNG GIAN CỦA BẠN</span>
-      <h1>Hồ sơ</h1>
+      <span className="fr-eyebrow">{t("consumer.common.yourSpace")}</span>
+      <h1>{t("consumer.common.profile")}</h1>
       <div className="fr-profile-card">
         <div className="fr-profile-banner">
-          <span>YOUR STORY, YOUR WAY.</span>
+          <span>{t("consumer.profile.banner")}</span>
           <div>
             <Avatar
               key={user?.id}
               className="fr-avatar fr-big-avatar"
               name={user?.name}
               src={user?.avatar}
-              onRefresh={async () => (await getMyProfile()).avatarUrl}
+              onRefresh={async () =>
+                (await profileQuery.refetch().unwrap()).avatarUrl
+              }
             />
             <section>
               <h2>{user?.name}</h2>
@@ -39,41 +57,61 @@ function Profile({ user, setUser, refresh, language, setLanguage, logout }) {
         </div>
         <div className="fr-stats">
           <div>
-            <b>{user?.videoCount ?? 0}</b>
-            <span>Video</span>
+            <b>{profile?.videoCount ?? 0}</b>
+            <span>{t("consumer.common.videos")}</span>
           </div>
           <div>
-            <b>{user?.followerCount ?? 0}</b>
-            <span>Người theo dõi</span>
+            <b>{profile?.followerCount ?? 0}</b>
+            <span>{t("consumer.common.followers")}</span>
           </div>
           <div>
-            <b>{user?.followingCount ?? 0}</b>
-            <span>Đang theo dõi</span>
+            <b>{profile?.followingCount ?? 0}</b>
+            <span>{t("consumer.common.following")}</span>
           </div>
         </div>
         <div className="fr-profile-body">
           <button className="fr-outline" onClick={() => setEdit(!edit)}>
-            Chỉnh sửa hồ sơ
+            {t("consumer.common.editProfile")}
           </button>
           {edit && (
             <form
               onSubmit={async (e) => {
                 e.preventDefault();
+                const generation = tokenStore.getGeneration();
                 try {
                   const updated = await updateMyProfile({
                     nickname: name,
                     ...(avatar && { avatarFile: avatar }),
                   });
+                  if (generation !== tokenStore.getGeneration()) return;
                   setUser(updated);
                   setEdit(false);
-                  refresh();
+                  patchVideos(store.dispatch, store.getState, (video) => {
+                    if (video.authorId === updated.id) {
+                      video.author =
+                        updated.nickname ||
+                        updated.displayName ||
+                        updated.username;
+                      video.authorNickname = video.author;
+                      video.authorAvatar = updated.avatarUrl;
+                    }
+                  });
+                  store.dispatch(
+                    consumerRtkApi.util.invalidateTags([
+                      { type: "Profile", id: "ME" },
+                      { type: "Profile", id: updated.id },
+                      { type: "UserVideos", id: updated.id },
+                    ]),
+                  );
                 } catch (error) {
-                  window.alert(error.message || "Không thể cập nhật hồ sơ.");
+                  window.alert(
+                    error.message || t("consumer.profile.updateFailed"),
+                  );
                 }
               }}
             >
               <label>
-                Tên hiển thị
+                {t("consumer.common.displayName")}
                 <input
                   required
                   maxLength={100}
@@ -82,7 +120,7 @@ function Profile({ user, setUser, refresh, language, setLanguage, logout }) {
                 />
               </label>
               <label>
-                Ảnh đại diện
+                {t("consumer.profile.avatar")}
                 <input
                   type="file"
                   accept="image/*"
@@ -92,24 +130,19 @@ function Profile({ user, setUser, refresh, language, setLanguage, logout }) {
                   }}
                 />
               </label>
-              <button className="fr-primary">Lưu thay đổi</button>
+              <button className="fr-primary">
+                {t("consumer.profile.save")}
+              </button>
             </form>
           )}
           <div className="fr-setting">
             <span>
-              <Globe size={19} /> Ngôn ngữ
+              <Globe size={19} /> {t("language.label")}
             </span>
-            <select
-              value={language}
-              onChange={(e) => setLanguage(e.target.value)}
-            >
-              <option value="vi">Tiếng Việt</option>
-              <option value="en">English</option>
-              <option value="zh">繁體中文</option>
-            </select>
+            <LanguageSelector variant="settings" />
           </div>
           <div className="fr-setting">
-            <span>Điều khoản & quyền riêng tư</span>
+            <span>{t("consumer.profile.terms")}</span>
             <span>→</span>
           </div>
           <button
@@ -118,23 +151,20 @@ function Profile({ user, setUser, refresh, language, setLanguage, logout }) {
               try {
                 await logout();
               } catch {
-                window.alert(
-                  "Không thể xác nhận đăng xuất trên máy chủ. Phiên trên thiết bị đã được xóa.",
-                );
+                window.alert(t("consumer.profile.logoutFailed"));
               }
               nav("/");
             }}
           >
-            <LogOut size={17} /> Đăng xuất
+            <LogOut size={17} />
+            {t("consumer.profile.logout")}
           </button>
           <button
             className="fr-text-button danger"
             onClick={async () => {
               try {
                 await requestAccountCancellation();
-                if (
-                  window.confirm("Bạn muốn xác nhận vô hiệu hóa tài khoản?")
-                ) {
+                if (window.confirm(t("consumer.profile.cancelConfirm"))) {
                   await confirmAccountCancellation();
                   try {
                     await logout();
@@ -143,12 +173,12 @@ function Profile({ user, setUser, refresh, language, setLanguage, logout }) {
                 }
               } catch (error) {
                 window.alert(
-                  error.message || "Không thể vô hiệu hóa tài khoản.",
+                  error.message || t("consumer.profile.cancelFailed"),
                 );
               }
             }}
           >
-            Vô hiệu hóa tài khoản
+            {t("consumer.profile.cancel")}
           </button>
         </div>
       </div>
@@ -158,8 +188,5 @@ function Profile({ user, setUser, refresh, language, setLanguage, logout }) {
 Profile.propTypes = {
   user: PropTypes.object,
   setUser: PropTypes.func,
-  refresh: PropTypes.func,
-  language: PropTypes.string,
-  setLanguage: PropTypes.func,
 };
 export default Profile;

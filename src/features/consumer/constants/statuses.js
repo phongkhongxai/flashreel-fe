@@ -1,6 +1,6 @@
 export const statuses = {
-  REVIEWING: "Đang xét duyệt",
-  APPROVED: "Đã duyệt",
-  REJECTED: "Bị từ chối",
-  TAKEN_DOWN: "Đã gỡ",
+  REVIEWING: "consumer.status.REVIEWING",
+  APPROVED: "consumer.status.APPROVED",
+  REJECTED: "consumer.status.REJECTED",
+  TAKEN_DOWN: "consumer.status.TAKEN_DOWN",
 };

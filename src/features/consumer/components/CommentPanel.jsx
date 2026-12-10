@@ -1,12 +1,15 @@
+import { useTranslation } from "react-i18next";
 import { X } from "lucide-react";
 import { Link } from "react-router-dom";
 import PropTypes from "prop-types";
-import { consumerApi } from "../services/consumerApi";
+import useMediaRefresh from "../hooks/useMediaRefresh";
 import Avatar from "../../../components/Avatar";
 function CommentPanel({
   current,
   setComments,
-  act,
+  onAddComment,
+  onDeleteComment,
+  busy,
   text,
   setText,
   user,
@@ -14,18 +17,23 @@ function CommentPanel({
   commentPage,
   loadMoreComments,
 }) {
+  const { t } = useTranslation();
+  const refreshMedia = useMediaRefresh();
   return (
     <div className="fr-comment-backdrop" onClick={() => setComments(false)}>
       <section className="fr-comments" onClick={(e) => e.stopPropagation()}>
         <header>
           <div>
             <h2>
-              Bình luận{" "}
+              {t("consumer.common.comments")}{" "}
               <span>{current.commentCount ?? current.comments.length}</span>
             </h2>
-            <p>Cùng trò chuyện nào</p>
+            <p>{t("consumer.comments.description")}</p>
           </div>
-          <button onClick={() => setComments(false)} aria-label="Đóng">
+          <button
+            onClick={() => setComments(false)}
+            aria-label={t("consumer.common.close")}
+          >
             <X />
           </button>
         </header>
@@ -40,13 +48,15 @@ function CommentPanel({
                       ? "/profile"
                       : `/users/${encodeURIComponent(c.authorId)}`
                   }
-                  aria-label={`Xem trang cá nhân của ${c.author}`}
+                  aria-label={t("consumer.comments.authorProfile", {
+                    name: c.author,
+                  })}
                 >
                   <Avatar
                     name={c.author}
                     src={c.authorAvatar}
                     onRefresh={async () =>
-                      (await consumerApi.profile(c.authorId)).avatarUrl
+                      (await refreshMedia("profile", c.authorId)).avatarUrl
                     }
                   />
                 </Link>
@@ -68,38 +78,35 @@ function CommentPanel({
                   <b>{c.author}</b>
                 )}
                 <p>{c.text}</p>
-                <small>Vừa xong</small>
+                <small>{t("consumer.comments.justNow")}</small>
               </div>
               {c.own && (
-                <button
-                  onClick={() =>
-                    act(() => consumerApi.deleteComment(current.id, c.id))
-                  }
-                >
-                  Xóa
+                <button disabled={busy} onClick={() => onDeleteComment(c.id)}>
+                  {t("consumer.comments.delete")}
                 </button>
               )}
             </div>
           ))}
           {commentPage?.hasNext && (
-            <button onClick={loadMoreComments}>Xem thêm</button>
+            <button onClick={loadMoreComments}>
+              {t("consumer.common.loadMore")}
+            </button>
           )}
         </div>
         <form
           onSubmit={async (e) => {
             e.preventDefault();
             if (!text.trim()) return;
-            if (await act(() => consumerApi.comment(current.id, text.trim())))
-              setText("");
+            if (await onAddComment(text.trim())) setText("");
           }}
         >
           <input
             value={text}
             maxLength={500}
             onChange={(e) => setText(e.target.value)}
-            placeholder="Thêm bình luận..."
+            placeholder={t("consumer.comments.placeholder")}
           />
-          <button>Gửi</button>
+          <button disabled={busy}>{t("consumer.comments.send")}</button>
         </form>
       </section>
     </div>
@@ -108,7 +115,9 @@ function CommentPanel({
 CommentPanel.propTypes = {
   current: PropTypes.object.isRequired,
   setComments: PropTypes.func.isRequired,
-  act: PropTypes.func.isRequired,
+  onAddComment: PropTypes.func.isRequired,
+  onDeleteComment: PropTypes.func.isRequired,
+  busy: PropTypes.bool,
   text: PropTypes.string.isRequired,
   setText: PropTypes.func.isRequired,
   user: PropTypes.object,

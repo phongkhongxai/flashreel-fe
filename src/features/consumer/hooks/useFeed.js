@@ -1,155 +1,116 @@
-import { useEffect, useRef, useState } from "react";
-import { consumerApi } from "../services/consumerApi";
-import { trackViewOnce } from "../utils/trackViewOnce";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
+import { useFeedInfiniteQuery } from "../services/consumerRtkApi";
+import { uniquePages, useVideoInteractions } from "./useVideoInteractions";
+import usePlaybackSource from "./usePlaybackSource";
 
-function mergePlayback(video, playback) {
-  const views = Math.max(video.views ?? 0, playback.views ?? 0);
-  return {
-    ...video,
-    ...playback,
-    views,
-    viewCount: views,
-    comments: video.comments,
-  };
-}
-function useFeed({ user, version, requireUser }) {
-  const [items, setItems] = useState([]),
-    [order, setOrder] = useState("hot"),
+export default function useFeed({ user, requireUser }) {
+  const { t } = useTranslation();
+  const sessionVersion = useSelector((state) => state.auth.sessionVersion);
+  const [order, setOrder] = useState("hot"),
     [index, setIndex] = useState(0),
     [comments, setComments] = useState(false),
     [text, setText] = useState(""),
-    [loading, setLoading] = useState(true),
-    [error, setError] = useState(""),
     [muted, setMuted] = useState(true),
-    [playing, setPlaying] = useState(true),
-    [page, setPage] = useState({ nextCursor: null, hasNext: false }),
-    [commentPage, setCommentPage] = useState({
-      nextCursor: null,
-      hasNext: false,
-    }),
-    [commentError, setCommentError] = useState("");
-  const [actionError, setActionError] = useState("");
+    [playing, setPlaying] = useState(true);
   const video = useRef(null),
-    startY = useRef(0),
-    loadingMore = useRef(null),
-    generation = useRef(0),
-    viewed = useRef(new Set()),
-    mediaRetries = useRef(new Set());
-  const current = items[index];
-  useEffect(() => {
-    let alive = true;
-    const id = ++generation.current;
-    loadingMore.current = null;
-    setLoading(true);
-    setError("");
-    setIndex(0);
-    setItems([]);
-    setPage({ nextCursor: null, hasNext: false });
-    consumerApi
-      .feed(order)
-      .then((p) => {
-        if (alive && id === generation.current) {
-          setItems(p.data);
-          setPage(p);
-        }
-      })
-      .catch((e) => alive && setError(e.message))
-      .finally(() => alive && setLoading(false));
-    return () => {
-      alive = false;
-    };
-  }, [order, version]);
+    startY = useRef(0);
+  const query = useFeedInfiniteQuery({ order, sessionVersion });
+  const [waitingForNext, setWaitingForNext] = useState(false);
+  const items = uniquePages(query.currentData);
+  const item = items[index];
+  const source = usePlaybackSource(item?.id);
+  const interaction = useVideoInteractions({
+    id: item?.id,
+    user,
+    commentsOpen: comments,
+    requireUser,
+    refetchPlayback: source.refetch,
+  });
+  const current = item
+    ? {
+        ...item,
+        ...(source.playback?.id === item.id ? source.playback : {}),
+        videoUrl: source.media?.videoUrl,
+        coverUrl: source.media?.coverUrl,
+        comments: interaction.comments,
+      }
+    : null;
   useEffect(() => {
     if (
-      !current ||
-      !page.hasNext ||
-      index < items.length - 2 ||
-      loadingMore.current === generation.current
+      item &&
+      query.hasNextPage &&
+      !query.isFetching &&
+      !query.isFetchNextPageError &&
+      index >= items.length - 2
     )
-      return;
-    const id = generation.current;
-    loadingMore.current = id;
-    consumerApi
-      .feed(order, page.nextCursor)
-      .then((p) => {
-        if (id === generation.current) {
-          setItems((old) => [
-            ...old,
-            ...p.data.filter((v) => !old.some((x) => x.id === v.id)),
-          ]);
-          setPage(p);
-        }
-      })
-      .catch((e) => {
-        if (id === generation.current) setError(e.message);
-      })
-      .finally(() => {
-        if (loadingMore.current === id) loadingMore.current = null;
-      });
-  }, [index, items.length, order, page]);
+      void query.fetchNextPage();
+  }, [
+    item?.id,
+    index,
+    items.length,
+    query.hasNextPage,
+    query.isFetching,
+    query.isFetchNextPageError,
+    query.fetchNextPage,
+  ]);
+  const move = useCallback(
+    (direction) => {
+      if (direction < 0 || index + 1 < items.length) {
+        setWaitingForNext(false);
+        setIndex(Math.max(0, index + direction));
+      } else if (query.hasNextPage) {
+        setWaitingForNext(true);
+        if (!query.isFetching) void query.fetchNextPage();
+      }
+    },
+    [
+      index,
+      items.length,
+      query.hasNextPage,
+      query.isFetching,
+      query.fetchNextPage,
+    ],
+  );
   useEffect(() => {
-    if (!current) return;
-    let active = true;
-    setPlaying(true);
-    consumerApi
-      .playback(current.id)
-      .then((p) => {
-        if (active)
-          setItems((old) =>
-            old.map((x) => (x.id === p.id ? mergePlayback(x, p) : x)),
-          );
-      })
-      .catch((e) => {
-        if (active) setError(e.message);
-      });
-    return () => {
-      active = false;
-    };
-  }, [current?.id, user?.id]);
-  useEffect(() => {
-    if (!current || !comments) return;
-    if (!user) {
-      setCommentError("Đăng nhập để xem bình luận.");
-      return;
+    if (!waitingForNext) return;
+    if (index + 1 < items.length) {
+      setIndex(index + 1);
+      setWaitingForNext(false);
+    } else if (!query.hasNextPage || query.isFetchNextPageError) {
+      setWaitingForNext(false);
     }
-    let active = true;
-    setCommentError("");
-    consumerApi
-      .comments(current.id, user.id)
-      .then((p) => {
-        if (active) {
-          setCommentPage(p);
-          setItems((old) =>
-            old.map((x) =>
-              x.id === current.id ? { ...x, comments: p.data } : x,
-            ),
-          );
-        }
-      })
-      .catch((e) => active && setCommentError(e.message));
-    return () => {
-      active = false;
-    };
-  }, [comments, current?.id, user?.id]);
+  }, [
+    waitingForNext,
+    index,
+    items.length,
+    query.hasNextPage,
+    query.isFetchNextPageError,
+  ]);
+  useEffect(() => {
+    setIndex(0);
+    setWaitingForNext(false);
+  }, [sessionVersion]);
   useEffect(() => {
     const el = video.current;
-    if (el) {
-      el.currentTime = 0;
-      el.play().catch(() => setPlaying(false));
-    }
+    if (el && current?.videoUrl) el.play().catch(() => setPlaying(false));
   }, [current?.id, current?.videoUrl]);
   useEffect(() => {
-    const key = (e) => {
-      if (e.key === "Escape") setComments(false);
-      if (["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName))
+    const key = (event) => {
+      if (event.key === "Escape") setComments(false);
+      if (
+        ["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName) ||
+        event.defaultPrevented
+      )
         return;
-      if (e.key === "ArrowDown") {
-        e.preventDefault();
-        setIndex((i) => Math.min(i + 1, items.length - 1));
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        move(1);
       }
-      if (e.key === "ArrowUp") {
-        e.preventDefault();
-        setIndex((i) => Math.max(i - 1, 0));
+      if (event.key === "ArrowUp") {
+        event.preventDefault();
+        move(-1);
       }
     };
     const vis = () => {
@@ -164,56 +125,8 @@ function useFeed({ user, version, requireUser }) {
       window.removeEventListener("keydown", key);
       document.removeEventListener("visibilitychange", vis);
     };
-  }, [items.length]);
-  const act = async (fn) => {
-    if (!user) {
-      requireUser("/");
-      return false;
-    }
-    try {
-      setActionError("");
-      await fn();
-      if (current) {
-        const p = await consumerApi.playback(current.id);
-        let result;
-        if (comments) result = await consumerApi.comments(current.id, user.id);
-        setItems((old) =>
-          old.map((x) =>
-            x.id === current.id
-              ? { ...mergePlayback(x, p), comments: result?.data || x.comments }
-              : x,
-          ),
-        );
-        if (result) setCommentPage(result);
-      }
-      return true;
-    } catch (e) {
-      setCommentError(e.message);
-      setActionError(e.message || "Không thể thực hiện thao tác.");
-      return false;
-    }
-  };
-  const loadMoreComments = async () => {
-    if (!current || !user || !commentPage.hasNext) return;
-    try {
-      const p = await consumerApi.comments(
-        current.id,
-        user.id,
-        commentPage.nextCursor,
-      );
-      setCommentPage(p);
-      setItems((old) =>
-        old.map((x) =>
-          x.id === current.id
-            ? { ...x, comments: [...x.comments, ...p.data] }
-            : x,
-        ),
-      );
-    } catch (e) {
-      setCommentError(e.message);
-    }
-  };
-  const toggle = () => {
+  }, [move]);
+  function toggle() {
     if (video.current?.paused)
       video.current
         .play()
@@ -223,50 +136,25 @@ function useFeed({ user, version, requireUser }) {
       video.current?.pause();
       setPlaying(false);
     }
-  };
-  const onPlaying = () => {
-    setPlaying(true);
-    if (current) {
-      const videoId = current.id;
-      trackViewOnce(videoId, viewed.current, consumerApi)
-        .then((views) => {
-          if (views === undefined) return;
-          setItems((old) =>
-            old.map((item) => {
-              if (item.id !== videoId) return item;
-              const count = Math.max(item.views ?? 0, views);
-              return { ...item, views: count, viewCount: count };
-            }),
-          );
-        })
-        .catch(() => {});
-    }
-  };
-  const onMediaError = async () => {
-    setPlaying(false);
-    if (!current || mediaRetries.current.has(current.id)) return;
-    mediaRetries.current.add(current.id);
-    try {
-      const p = await consumerApi.playback(current.id);
-      setItems((old) =>
-        old.map((x) => (x.id === p.id ? mergePlayback(x, p) : x)),
-      );
-    } catch (e) {
-      setError(e.message);
-    }
-  };
+  }
   return {
-    items,
+    ...interaction,
     order,
-    setOrder,
+    selectOrder: (requested) => {
+      setOrder(requested);
+      setIndex(0);
+      setWaitingForNext(false);
+    },
     index,
-    setIndex,
+    move,
+    canMoveNext: index + 1 < items.length || Boolean(query.hasNextPage),
+    fetchingNext: query.isFetchingNextPage,
     comments,
     setComments,
     text,
     setText,
-    loading,
-    error,
+    loading: query.isLoading || (query.isFetching && !query.currentData),
+    error: !query.currentData ? query.error?.message || "" : "",
     muted,
     setMuted,
     playing,
@@ -274,14 +162,24 @@ function useFeed({ user, version, requireUser }) {
     video,
     startY,
     current,
-    act,
     toggle,
-    onPlaying,
-    onMediaError,
-    commentError,
-    actionError,
-    commentPage,
-    loadMoreComments,
+    onPlaying: () => {
+      setPlaying(true);
+      interaction.onView();
+    },
+    onMediaError: source.onMediaError,
+    onLoadedMetadata: source.onLoadedMetadata,
+    retry: () => query.refetch(),
+    pageError: query.isFetchNextPageError ? query.error?.message : "",
+    retryPage: () => {
+      if (!query.isFetching) void query.fetchNextPage();
+    },
+    actionError: source.mediaError
+      ? t("consumer.errors.playVideo")
+      : interaction.actionError ||
+        (!source.media && source.error?.message) ||
+        (source.playback && !source.pending && !source.media?.videoUrl
+          ? t("consumer.errors.noPlayback")
+          : ""),
   };
 }
-export default useFeed;

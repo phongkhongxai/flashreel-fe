@@ -1,20 +1,29 @@
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { Home } from "lucide-react";
+import { MessageCircle } from "lucide-react";
 import { Plus } from "lucide-react";
 import { Clapperboard } from "lucide-react";
 import { UserRound } from "lucide-react";
 import Brand from "../components/Brand.jsx";
 import PropTypes from "prop-types";
-function ConsumerSidebar({ loc, requireUser }) {
+import LanguageSelector from "./LanguageSelector";
+import ThemeToggle from "../../../theme/ThemeToggle";
+function ConsumerSidebar({ loc, requireUser, chatEnabled, unread, theme, toggleTheme }) {
+  const { t } = useTranslation();
   return (
     <aside className="fr-sidebar">
       <Brand />
-      <p className="fr-side-label">KHÁM PHÁ</p>
+      <p className="fr-side-label">{t("consumer.nav.explore")}</p>
       <nav>
         <Link to="/" className={loc.pathname === "/" ? "active" : ""}>
           <Home />
-          <span>Trang chủ</span>
+          <span>{t("consumer.common.home")}</span>
         </Link>
+        {chatEnabled && <Link to="/messages" className={loc.pathname.startsWith("/messages") ? "active" : ""}>
+          <MessageCircle />
+          <span>{t("chat.title")} {unread || ""}</span>
+        </Link>}
         <a
           href="/upload"
           onClick={(e) => {
@@ -23,7 +32,7 @@ function ConsumerSidebar({ loc, requireUser }) {
           }}
         >
           <Plus />
-          <span>Đăng video</span>
+          <span>{t("consumer.common.upload")}</span>
         </a>
         <a
           href="/my-videos"
@@ -33,7 +42,7 @@ function ConsumerSidebar({ loc, requireUser }) {
           }}
         >
           <Clapperboard />
-          <span>Video của tôi</span>
+          <span>{t("consumer.common.myVideos")}</span>
         </a>
         <a
           href="/profile"
@@ -43,16 +52,16 @@ function ConsumerSidebar({ loc, requireUser }) {
           }}
         >
           <UserRound />
-          <span>Hồ sơ</span>
+          <span>{t("consumer.common.profile")}</span>
         </a>
       </nav>
-      <div className="fr-side-bottom">
-        <p>
-          Những khoảnh khắc nhỏ,
-          <br />
-          câu chuyện thật lớn.
-        </p>
-        <small>© 2026 FlashReel</small>
+      <div className="fr-side-footer">
+        <ThemeToggle theme={theme} onToggle={toggleTheme} />
+        <LanguageSelector />
+        <div className="fr-side-bottom">
+          <p>{t("consumer.nav.tagline")}</p>
+          <small>© 2026 FlashReel</small>
+        </div>
       </div>
     </aside>
   );

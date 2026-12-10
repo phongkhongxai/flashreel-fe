@@ -1,8 +1,10 @@
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { verifyEmailCode, resendCode } from "../../../services/authApi";
 export default function Verify() {
+  const { t } = useTranslation();
   const nav = useNavigate(),
     location = useLocation(),
     [email, setEmail] = useState(location.state?.email || ""),
@@ -12,10 +14,11 @@ export default function Verify() {
   return (
     <div className="fr-page fr-form-page">
       <Link className="fr-back" to="/register">
-        <ArrowLeft size={16} /> Quay lại
+        <ArrowLeft size={16} />
+        {t("consumer.common.back")}
       </Link>
-      <h1>Xác minh email</h1>
-      <p>Nhập mã xác minh được gửi đến email của bạn.</p>
+      <h1>{t("consumer.verify.title")}</h1>
+      <p>{t("consumer.verify.description")}</p>
       <form
         onSubmit={async (e) => {
           e.preventDefault();
@@ -29,7 +32,7 @@ export default function Verify() {
         }}
       >
         <label>
-          Email
+          {t("consumer.common.email")}
           <input
             type="email"
             value={email}
@@ -38,7 +41,7 @@ export default function Verify() {
           />
         </label>
         <label>
-          Mã xác minh
+          {t("consumer.common.code")}
           <input
             value={code}
             onChange={(e) => setCode(e.target.value)}
@@ -47,22 +50,20 @@ export default function Verify() {
         </label>
         {error && <p className="fr-error">{error}</p>}
         {message && <p>{message}</p>}
-        <button className="fr-primary">Xác minh</button>
+        <button className="fr-primary">{t("consumer.verify.submit")}</button>
         <button
           type="button"
           className="fr-outline"
           onClick={async () => {
             try {
               await resendCode(email);
-              setMessage(
-                "Nếu tài khoản đủ điều kiện, yêu cầu gửi mã đã được tiếp nhận.",
-              );
+              setMessage(t("consumer.verify.requested"));
             } catch (err) {
               setError(err.message);
             }
           }}
         >
-          Gửi lại mã
+          {t("consumer.verify.resend")}
         </button>
       </form>
     </div>

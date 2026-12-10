@@ -1,11 +1,14 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Play } from "lucide-react";
 import PropTypes from "prop-types";
-import { consumerApi } from "../services/consumerApi";
+import useMediaRefresh from "../hooks/useMediaRefresh";
 import { fmt } from "../utils/formatCount";
 import styles from "./CreatorProfile.module.css";
 export default function CreatorVideoCard({ video, userId }) {
+  const refreshMedia = useMediaRefresh();
+  const { t } = useTranslation();
   const [cover, setCover] = useState(video.coverUrl || "");
   const refreshed = useRef(false);
   useEffect(() => {
@@ -19,7 +22,7 @@ export default function CreatorVideoCard({ video, userId }) {
     }
     refreshed.current = true;
     try {
-      const next = await consumerApi.getVideo(video.id);
+      const next = await refreshMedia("video", video.id);
       setCover(next.coverUrl && next.coverUrl !== cover ? next.coverUrl : "");
     } catch {
       setCover("");
@@ -29,7 +32,7 @@ export default function CreatorVideoCard({ video, userId }) {
     <Link
       className={styles.videoCard}
       to={`/users/${encodeURIComponent(userId)}/video/${encodeURIComponent(video.id)}`}
-      aria-label={`Xem video ${video.title}`}
+      aria-label={t("consumer.video.watchTitle", { title: video.title })}
     >
       <div className={styles.cover}>
         {cover && <img src={cover} alt="" loading="lazy" onError={onError} />}

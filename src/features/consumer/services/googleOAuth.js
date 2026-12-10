@@ -1,4 +1,5 @@
 import { GOOGLE_CLIENT_ID, GOOGLE_REDIRECT_URI } from "../../../config/env";
+import i18n from "../../../i18n";
 const encode = (bytes) =>
   btoa(String.fromCharCode(...bytes))
     .replace(/\+/g, "-")
@@ -6,7 +7,7 @@ const encode = (bytes) =>
     .replace(/=+$/, "");
 export async function startGoogleLogin(returnTo = "/") {
   if (!GOOGLE_CLIENT_ID || !GOOGLE_REDIRECT_URI)
-    throw Error("Cần cấu hình Google OAuth client ID và redirect URI.");
+    throw Error(i18n.t("consumer.auth.googleConfig"));
   const verifier = encode(crypto.getRandomValues(new Uint8Array(32))),
     state = encode(crypto.getRandomValues(new Uint8Array(24)));
   const challenge = encode(

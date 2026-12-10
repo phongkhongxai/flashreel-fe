@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import PasswordRecovery from "./PasswordRecovery";
 import ConsumerBottomNav from "./ConsumerBottomNav.jsx";
 import ConsumerSidebar from "./ConsumerSidebar.jsx";
@@ -11,20 +12,26 @@ import Feed from "../components/Feed.jsx";
 import Auth from "../components/Auth.jsx";
 import Verify from "../components/Verify.jsx";
 import Upload from "../components/Upload.jsx";
+import UploadStatus from "./UploadStatus.jsx";
 import MyVideos from "../components/MyVideos.jsx";
 import MyVideoPlayer from "../components/MyVideoPlayer.jsx";
 import PublicVideoPlayer from "../components/PublicVideoPlayer.jsx";
 import Profile from "../components/Profile.jsx";
 import CreatorProfile from "../components/CreatorProfile.jsx";
-function Consumer() {
+import Chat, { useChatEnabled } from "./Chat.jsx";
+import { useChatConnection } from "./chatConnection";
+function Consumer({ theme, toggleTheme }) {
+  const { t } = useTranslation();
   const { loc, requireUser, common } = useConsumer();
+  const chatEnabled = useChatEnabled(common.user?.id);
+  const connection = useChatConnection(common.user?.id, chatEnabled);
   return (
     <div className={`fr ${styles.scope}`}>
       <div className="fr-shell">
-        <ConsumerSidebar loc={loc} requireUser={requireUser} />
+        <ConsumerSidebar loc={loc} requireUser={requireUser} chatEnabled={chatEnabled} unread={connection.unread} theme={theme} toggleTheme={toggleTheme} />
         <main className="fr-main">
           <Routes>
-            <Route path="/" element={<Feed {...common} />} />
+            <Route path="/" element={<Feed {...common} chatEnabled={chatEnabled} />} />
             <Route path="/login" element={<Auth {...common} />} />
             <Route path="/register" element={<Auth {...common} register />} />
             <Route path="/verify-email" element={<Verify />} />
@@ -65,7 +72,7 @@ function Consumer() {
               path="/users/:userId"
               element={
                 <Guard {...common}>
-                  <CreatorProfile user={common.user} />
+                  <CreatorProfile user={common.user} chatEnabled={chatEnabled} />
                 </Guard>
               }
             />
@@ -73,7 +80,7 @@ function Consumer() {
               path="/users/:userId/video/:id"
               element={
                 <Guard {...common}>
-                  <PublicVideoPlayer user={common.user} />
+                  <PublicVideoPlayer user={common.user} chatEnabled={chatEnabled} />
                 </Guard>
               }
             />
@@ -85,21 +92,24 @@ function Consumer() {
                 </Guard>
               }
             />
+            <Route path="/messages/:conversationId?" element={
+              <Guard {...common}><Chat key={common.user?.id} user={common.user} connection={connection} /></Guard>
+            } />
             <Route
               path="*"
               element={
                 <div className="fr-page">
-                  <h1>Không tìm thấy trang</h1>
-                  <Link to="/">Về trang chủ</Link>
+                  <h1>{t("consumer.common.notFound")}</h1>
+                  <Link to="/">{t("consumer.common.backHome")}</Link>
                 </div>
               }
             />
           </Routes>
         </main>
-        <ConsumerBottomNav requireUser={requireUser} />
+        <UploadStatus />
+        <ConsumerBottomNav requireUser={requireUser} chatEnabled={chatEnabled} unread={connection.unread} theme={theme} toggleTheme={toggleTheme} />
       </div>
     </div>
   );
 }
 export default Consumer;
-

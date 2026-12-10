@@ -1,13 +1,16 @@
+import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Grid2X2, UserRoundPlus, Check } from "lucide-react";
 import PropTypes from "prop-types";
 import Avatar from "../../../components/Avatar";
-import { consumerApi } from "../services/consumerApi";
+import useMediaRefresh from "../hooks/useMediaRefresh";
 import CreatorVideoCard from "./CreatorVideoCard";
 import useCreatorProfile from "../hooks/useCreatorProfile";
 import { fmt } from "../utils/formatCount";
 import styles from "./CreatorProfile.module.css";
-export default function CreatorProfile({ user }) {
+export default function CreatorProfile({ user, chatEnabled }) {
+  const { t } = useTranslation();
+  const refreshMedia = useMediaRefresh();
   const { userId } = useParams();
   const {
     profile,
@@ -28,14 +31,15 @@ export default function CreatorProfile({ user }) {
   return (
     <div className={styles.page}>
       <Link className={styles.back} to="/">
-        <ArrowLeft size={17} /> Quay lại khám phá
+        <ArrowLeft size={17} />
+        {t("consumer.creator.back")}
       </Link>
-      {loading && <p role="status">Đang tải hồ sơ...</p>}
+      {loading && <p role="status">{t("consumer.creator.loading")}</p>}
       {error && (
         <div role="alert">
           <p>{error}</p>
           <button className={styles.secondary} onClick={retry}>
-            Thử lại
+            {t("consumer.common.retry")}
           </button>
         </div>
       )}
@@ -48,7 +52,7 @@ export default function CreatorProfile({ user }) {
               name={profile.nickname || profile.displayName || profile.username}
               src={profile.avatarUrl}
               onRefresh={async () =>
-                (await consumerApi.profile(userId)).avatarUrl
+                (await refreshMedia("profile", userId)).avatarUrl
               }
             />
             <div className={styles.identity}>
@@ -59,24 +63,29 @@ export default function CreatorProfile({ user }) {
               <div className={styles.stats}>
                 <div>
                   <strong>{fmt(profile.followingCount || 0)}</strong>
-                  <span>Đang theo dõi</span>
+                  <span>{t("consumer.common.following")}</span>
                 </div>
                 <div>
                   <strong>{fmt(profile.followerCount || 0)}</strong>
-                  <span>Người theo dõi</span>
+                  <span>{t("consumer.common.followers")}</span>
                 </div>
                 <div>
                   <strong>{fmt(profile.videoCount || 0)}</strong>
-                  <span>Video</span>
+                  <span>{t("consumer.common.videos")}</span>
                 </div>
               </div>
               <p className={styles.bio}>
-                {profile.bio || "Chào mừng bạn đến với trang cá nhân của mình."}
+                {profile.bio || t("consumer.creator.bio")}
               </p>
               <div className={styles.actions}>
+                {chatEnabled && user?.id !== userId && (
+                  <Link className={styles.secondary} to={"/messages?peer=" + encodeURIComponent(userId)}>
+                    {t("chat.message")}
+                  </Link>
+                )}
                 {user?.id === userId ? (
                   <Link className={styles.secondary} to="/profile">
-                    Chỉnh sửa hồ sơ
+                    {t("consumer.common.editProfile")}
                   </Link>
                 ) : (
                   <button
@@ -86,11 +95,13 @@ export default function CreatorProfile({ user }) {
                   >
                     {following ? (
                       <>
-                        <Check size={17} /> Đang theo dõi
+                        <Check size={17} />
+                        {t("consumer.common.following")}
                       </>
                     ) : (
                       <>
-                        <UserRoundPlus size={17} /> Theo dõi
+                        <UserRoundPlus size={17} />
+                        {t("consumer.common.follow")}
                       </>
                     )}
                   </button>
@@ -98,7 +109,8 @@ export default function CreatorProfile({ user }) {
               </div>
               {followError && (
                 <p className={styles.error} role="alert">
-                  {followError} <button onClick={retry}>Thử lại</button>
+                  {followError}{" "}
+                  <button onClick={retry}>{t("consumer.common.retry")}</button>
                 </p>
               )}
             </div>
@@ -106,24 +118,25 @@ export default function CreatorProfile({ user }) {
           <section className={styles.videos}>
             <div className={styles.tabs}>
               <span>
-                <Grid2X2 size={17} /> Video
+                <Grid2X2 size={17} />
+                {t("consumer.common.videos")}
               </span>
             </div>
             {videoError && (
               <p className={styles.error} role="alert">
                 {videoError}{" "}
                 <button onClick={page.nextCursor ? loadMore : retry}>
-                  Thử lại
+                  {t("consumer.common.retry")}
                 </button>
               </p>
             )}
             {videosLoading && (
               <p className={styles.empty} role="status">
-                Đang tải video...
+                {t("consumer.common.loadingVideos")}
               </p>
             )}
             {!videosLoading && !videoError && items.length === 0 && (
-              <p className={styles.empty}>Chưa có video công khai.</p>
+              <p className={styles.empty}>{t("consumer.creator.noVideos")}</p>
             )}
             <div className={styles.grid}>
               {items.map((v) => (
@@ -136,7 +149,9 @@ export default function CreatorProfile({ user }) {
                 disabled={loadingMore}
                 onClick={loadMore}
               >
-                {loadingMore ? "Đang tải..." : "Xem thêm"}
+                {loadingMore
+                  ? t("consumer.common.loading")
+                  : t("consumer.common.loadMore")}
               </button>
             )}
           </section>

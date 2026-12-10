@@ -1,48 +1,28 @@
-import { useEffect, useState, useRef } from "react";
-import { consumerApi } from "../services/consumerApi";
-function useMyVideos({ version }) {
-  const [items, setItems] = useState([]),
-    [filter, setFilter] = useState("ALL"),
-    [page, setPage] = useState({ hasNext: false, nextCursor: null }),
-    [loading, setLoading] = useState(false),
-    [error, setError] = useState("");
-  const generation = useRef(0);
-  useEffect(() => {
-    let active = true;
-    ++generation.current;
-    setItems([]);
-    setLoading(true);
-    setError("");
-    consumerApi
-      .myVideos(filter)
-      .then((p) => {
-        if (active) {
-          setItems(p.data);
-          setPage(p);
-        }
-      })
-      .catch((e) => active && setError(e.message))
-      .finally(() => active && setLoading(false));
-    return () => {
-      active = false;
-    };
-  }, [version, filter]);
-  async function loadMore() {
-    if (!page.hasNext || loading) return;
-    const id = generation.current;
-    setLoading(true);
-    try {
-      const p = await consumerApi.myVideos(filter, page.nextCursor);
-      if (id === generation.current) {
-        setItems((old) => [...old, ...p.data]);
-        setPage(p);
-      }
-    } catch (e) {
-      if (id === generation.current) setError(e.message);
-    } finally {
-      if (id === generation.current) setLoading(false);
-    }
-  }
-  return { items, filter, setFilter, page, loading, error, loadMore };
+import { useState } from "react";
+import { useSelector } from "react-redux";
+import { useMyVideosInfiniteQuery } from "../services/consumerRtkApi";
+import { uniquePages } from "./useVideoInteractions";
+export default function useMyVideos() {
+  const [filter, setFilter] = useState("ALL");
+  const { sessionVersion, isAuthenticated } = useSelector(
+    (state) => state.auth,
+  );
+  const query = useMyVideosInfiniteQuery(
+    { status: filter, sessionVersion },
+    { skip: !isAuthenticated },
+  );
+  return {
+    items: uniquePages(query.currentData),
+    filter,
+    setFilter,
+    page: { hasNext: Boolean(query.hasNextPage) },
+    loading:
+      query.isLoading ||
+      (query.isFetching && !query.currentData) ||
+      query.isFetchingNextPage,
+    error: query.error?.message || "",
+    loadMore: () => {
+      if (query.hasNextPage && !query.isFetchingNextPage) query.fetchNextPage();
+    },
+  };
 }
-export default useMyVideos;
