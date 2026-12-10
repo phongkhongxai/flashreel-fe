@@ -1,13 +1,13 @@
-# FlashReel Admin Website
+# FlashReel  Website
 
-React + Vite admin website for the FlashReel MVP video review workflow.
 
 ## Repositories
 
-| Component      | Repository                                         |
-| -------------- | -------------------------------------------------- |
-| 🖥 Backend      | https://github.com/phongkhongxai/flashreel-be      |
-| 🌐 Frontend    | https://github.com/phongkhongxai/flashreel-fe      |
+| Component | Repository |
+|-----------|------------|
+| 🖥 Backend | https://github.com/phongkhongxai/flashreel-be |
+| 🖥 Backend Nestjs | https://github.com/phongkhongxai/flashreel-be-ts |
+| 🌐 Frontend | https://github.com/phongkhongxai/flashreel-fe |
 | 📱 Android app | https://github.com/phongkhongxai/flashreel-android |
 
 ## Internationalization
