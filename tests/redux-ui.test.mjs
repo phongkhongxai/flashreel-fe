@@ -24,6 +24,7 @@ test("consumer interactions preserve media, shared auth guard and upload behavio
   dom.window.HTMLMediaElement.prototype.pause = () => {};
   let finishLike,
     finishUpload,
+    finishAdminCheck,
     playbackRequests = 0,
     commentRequests = 0,
     commentPosts = 0,
@@ -50,6 +51,17 @@ test("consumer interactions preserve media, shared auth guard and upload behavio
     });
   globalThis.fetch = async (url, init) => {
     const path = new URL(url).pathname;
+    if (path === "/auth/admin/session") {
+      if (init.headers.Authorization === "Bearer access") {
+        return new Promise((resolve) => {
+          finishAdminCheck = () => resolve(json({ authorized: true }));
+        });
+      }
+      return new Response(JSON.stringify({ code: 1007, message: "Forbidden" }), {
+        status: 403,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
     if (path.endsWith("/like"))
       return new Promise((resolve) => {
         finishLike = resolve;
@@ -259,6 +271,12 @@ test("consumer interactions preserve media, shared auth guard and upload behavio
         ),
       );
     });
+    assert.equal(latestAuth, undefined);
+    assert.match(document.body.textContent, /Checking access/);
+    await act(async () => {
+      finishAdminCheck();
+      await new Promise((resolve) => setTimeout(resolve, 30));
+    });
     const firstAuth = latestAuth;
     await act(async () => {
       store.dispatch(
@@ -272,6 +290,12 @@ test("consumer interactions preserve media, shared auth guard and upload behavio
     assert.equal(latestAuth.login, firstAuth.login);
     assert.equal(latestAuth.loginWithGoogleCode, firstAuth.loginWithGoogleCode);
     assert.equal(document.body.textContent, "viewer");
+    await act(async () => {
+      tokenStore.setTokens("customer-access", "customer-refresh");
+      await new Promise((resolve) => setTimeout(resolve, 30));
+    });
+    assert.equal(document.body.textContent, "admin login");
+    assert.equal(tokenStore.getToken(), "customer-access");
     await act(async () => {
       tokenStore.clear();
     });

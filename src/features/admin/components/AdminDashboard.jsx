@@ -1,10 +1,10 @@
 import useAdminDashboard from "../hooks/useAdminDashboard.js";
-import Header from "../../../components/Header";
-import Sidebar from "../../../components/Sidebar";
+import { useTranslation } from "react-i18next";
+import AdminLayout from "./AdminLayout";
 import ReviewWorkspace from "../components/ReviewWorkspace.jsx";
 import ReviewDetail from "../components/ReviewDetail.jsx";
-import PolicyCenter from "../components/PolicyCenter.jsx";
-function AdminDashboard() {
+function AdminDashboard({ theme, toggleTheme }) {
+  const { t } = useTranslation();
   const {
     view,
     setView,
@@ -22,7 +22,7 @@ function AdminDashboard() {
     pageInfo,
     selectedVideo,
     filteredVideos,
-    metrics,
+    reload,
     changeStatus,
     openDetail,
     approveVideo,
@@ -30,40 +30,42 @@ function AdminDashboard() {
     takeDownVideo,
   } = useAdminDashboard();
   return (
-    <div className="app">
-      <Sidebar view={view} onView={setView} />
-      <main className="main">
-        <Header search={search} onSearch={setSearch} />
-        {view === "review" && (
-          <ReviewWorkspace
-            metrics={metrics}
-            status={status}
-            onStatus={changeStatus}
-            videos={filteredVideos}
-            onOpen={openDetail}
-            isLoading={isLoadingVideos}
-            error={videoError}
-            pageInfo={pageInfo}
-            onPage={setCurrentPage}
-          />
-        )}
-        {view === "detail" && (
-          <ReviewDetail
-            video={selectedVideo}
-            selectedReason={selectedReason}
-            onReason={setSelectedReason}
-            customReason={customReason}
-            onCustomReason={setCustomReason}
-            onBack={() => setView("review")}
-            onApprove={approveVideo}
-            onReject={rejectVideo}
-            onTakeDown={takeDownVideo}
-            canShowActions={detailMode === "review"}
-          />
-        )}
-        {view === "policies" && <PolicyCenter />}
-      </main>
-    </div>
+    <AdminLayout
+      title={t(view === "detail" ? "nav.detail" : "nav.review")}
+      theme={theme}
+      toggleTheme={toggleTheme}
+      search={search}
+      onSearch={view === "review" ? setSearch : undefined}
+      onReview={() => setView("review")}
+    >
+      {view === "review" && (
+        <ReviewWorkspace
+          status={status}
+          onStatus={changeStatus}
+          videos={filteredVideos}
+          onOpen={openDetail}
+          isLoading={isLoadingVideos}
+          error={videoError}
+          pageInfo={pageInfo}
+          onPage={setCurrentPage}
+          onRetry={reload}
+        />
+      )}
+      {view === "detail" && (
+        <ReviewDetail
+          video={selectedVideo}
+          selectedReason={selectedReason}
+          onReason={setSelectedReason}
+          customReason={customReason}
+          onCustomReason={setCustomReason}
+          onBack={() => setView("review")}
+          onApprove={approveVideo}
+          onReject={rejectVideo}
+          onTakeDown={takeDownVideo}
+          canShowActions={detailMode === "review"}
+        />
+      )}
+    </AdminLayout>
   );
 }
 export default AdminDashboard;

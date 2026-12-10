@@ -1,0 +1,36 @@
+.admin-notifications fieldset {
+  display: grid;
+  gap: 0.75rem;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.admin-notifications label {
+  display: grid;
+  gap: 0.35rem;
+}
+.admin-notifications textarea {
+  min-height: 6rem;
+  resize: vertical;
+}
+.admin-notice-recipients {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.3rem;
+}
+.admin-notice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.admin-notifications article {
+  display: grid;
+  gap: .3rem;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--line, #8885);
+  overflow-wrap: anywhere;
+}
+.admin-notifications article p { margin: 0; white-space: pre-wrap; }

@@ -34,8 +34,8 @@ function useUpload({ resubmit }) {
     return () => URL.revokeObjectURL(u);
   }, [file]);
   const pick = (f) => {
-    setError("");
     if (!f) return;
+    setError("");
     if (!/\.(mp4|mov)$/i.test(f.name)) {
       setError(t("consumer.upload.fileType"));
       return;

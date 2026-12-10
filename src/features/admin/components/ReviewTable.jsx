@@ -1,4 +1,4 @@
-import { formatNumber } from "../../../utils/formatters";
+import { formatDateTime, formatNumber } from "../../../utils/formatters";
 import { getVideoTitle } from "../../../utils/reviewVideo";
 import StatusBadge from "../../../components/StatusBadge";
 import Thumbnail from "../../../components/Thumbnail";
@@ -16,6 +16,7 @@ function ReviewTable({
   i18n,
   status,
   pageInfo,
+  onRetry,
 }) {
   const refreshAvatar = useMemo(() => {
     let pending;
@@ -37,107 +38,119 @@ function ReviewTable({
     <div className="tableWrap">
       {error && (
         <div className="formError tableError" role="alert">
-          {error}
+          <span>{error}</span>
+          <button className="btn" type="button" onClick={onRetry}>
+            {t("admin.retry")}
+          </button>
         </div>
       )}
-      <table>
-        <thead>
-          <tr>
-            <th>{t("table.video")}</th>
-            <th>{t("table.author")}</th>
-            <th>{t("table.uploadedAt")}</th>
-            <th>{t("table.status")}</th>
-            <th>{t("table.metrics")}</th>
-            <th>{t("table.actions")}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {isLoading && (
+      {!error && (
+        <table
+          className="admin-review-table"
+          role="table"
+          aria-label={t("table.reviewList")}
+        >
+          <thead>
             <tr>
-              <td colSpan="6" className="empty">
-                {t("table.loading")}
-              </td>
+              <th>{t("table.video")}</th>
+              <th>{t("table.author")}</th>
+              <th>{t("table.uploadedAt")}</th>
+              <th>{t("table.status")}</th>
+              <th>{t("table.metrics")}</th>
+              <th>{t("table.actions")}</th>
             </tr>
-          )}
-          {!isLoading &&
-            videos.map((videoItem) => (
-              <tr key={videoItem.id}>
-                <td>
-                  <div className="videoCell">
-                    <Thumbnail
-                      palette={videoItem.palette}
-                      coverUrl={videoItem.coverUrl}
-                    />
-                    <div>
-                      <strong>{getVideoTitle(videoItem, t)}</strong>
-                      <br />
-                      <small>{videoItem.file}</small>
-                    </div>
-                  </div>
-                </td>
-                <td>
-                  <div className="user">
-                    <Avatar
-                      className="avatar"
-                      name={videoItem.author}
-                      src={videoItem.authorAvatar}
-                      onRefresh={() => refreshAvatar(videoItem.id)}
-                    />
-
-                    <div>
-                      {videoItem.author}
-                      <br />
-                      <small>{videoItem.email}</small>
-                    </div>
-                  </div>
-                </td>
-                <td>{videoItem.uploadedAt}</td>
-                <td>
-                  <StatusBadge status={videoItem.status} />
-                </td>
-                <td>
-                  {t("table.views")}{" "}
-                  {formatNumber(videoItem.views, i18n.language)} ·{" "}
-                  {t("table.likes")}{" "}
-                  {formatNumber(videoItem.likes, i18n.language)} ·{" "}
-                  {t("table.comments")}{" "}
-                  {formatNumber(videoItem.comments, i18n.language)}
-                </td>
-                <td>
-                  <button
-                    className={
-                      videoItem.status === "REVIEWING" ||
-                      videoItem.status === "UNDER_REVIEW"
-                        ? "btn primary"
-                        : "btn"
-                    }
-                    disabled={isLoading}
-                    onClick={() => onOpen(videoItem.id, "review")}
-                  >
-                    {videoItem.status === "REVIEWING" ||
-                    videoItem.status === "UNDER_REVIEW"
-                      ? t("button.review")
-                      : t("button.view")}
-                  </button>
-                  <button
-                    className="btn"
-                    disabled={isLoading}
-                    onClick={() => onOpen(videoItem.id, "preview")}
-                  >
-                    {t("button.preview")}
-                  </button>
+          </thead>
+          <tbody>
+            {isLoading && (
+              <tr>
+                <td colSpan="6" className="empty">
+                  {t("table.loading")}
                 </td>
               </tr>
-            ))}
-          {!isLoading && videos.length === 0 && (
-            <tr>
-              <td colSpan="6" className="empty">
-                {t("table.empty")}
-              </td>
-            </tr>
-          )}
-        </tbody>
-      </table>
+            )}
+            {!isLoading &&
+              videos.map((videoItem) => (
+                <tr key={videoItem.id}>
+                  <td className="admin-video-cell">
+                    <div className="videoCell">
+                      <Thumbnail
+                        palette={videoItem.palette}
+                        coverUrl={videoItem.coverUrl}
+                      />
+                      <div>
+                        <strong>{getVideoTitle(videoItem, t)}</strong>
+                      </div>
+                    </div>
+                  </td>
+                  <td data-label={t("table.author")}>
+                    <div className="user">
+                      <Avatar
+                        className="avatar"
+                        name={videoItem.author}
+                        src={videoItem.authorAvatar}
+                        onRefresh={() => refreshAvatar(videoItem.id)}
+                      />
+
+                      <div>
+                        {videoItem.author || t("admin.unknownAuthor")}
+                        <br />
+                        <small>{videoItem.email}</small>
+                      </div>
+                    </div>
+                  </td>
+                  <td data-label={t("table.uploadedAt")}>
+                    {formatDateTime(
+                      videoItem.uploadedAt,
+                      i18n.resolvedLanguage,
+                    )}
+                  </td>
+                  <td data-label={t("table.status")}>
+                    <StatusBadge status={videoItem.status} />
+                  </td>
+                  <td data-label={t("table.metrics")}>
+                    {t("table.views")}{" "}
+                    {formatNumber(videoItem.views, i18n.language)} ·{" "}
+                    {t("table.likes")}{" "}
+                    {formatNumber(videoItem.likes, i18n.language)} ·{" "}
+                    {t("table.comments")}{" "}
+                    {formatNumber(videoItem.comments, i18n.language)}
+                  </td>
+                  <td className="admin-row-actions">
+                    <button
+                      className={
+                        videoItem.status === "REVIEWING" ||
+                        videoItem.status === "UNDER_REVIEW"
+                          ? "btn primary"
+                          : "btn"
+                      }
+                      disabled={isLoading}
+                      onClick={() => onOpen(videoItem.id, "review")}
+                    >
+                      {videoItem.status === "REVIEWING" ||
+                      videoItem.status === "UNDER_REVIEW"
+                        ? t("button.review")
+                        : t("button.view")}
+                    </button>
+                    <button
+                      className="btn"
+                      disabled={isLoading}
+                      onClick={() => onOpen(videoItem.id, "preview")}
+                    >
+                      {t("button.preview")}
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            {!isLoading && videos.length === 0 && (
+              <tr>
+                <td colSpan="6" className="empty">
+                  {t("table.empty")}
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      )}
     </div>
   );
 }
@@ -148,6 +161,7 @@ ReviewTable.propTypes = {
   onOpen: PropTypes.func,
   t: PropTypes.func,
   i18n: PropTypes.object,
+  onRetry: PropTypes.func,
   status: PropTypes.string,
   pageInfo: PropTypes.shape({ page: PropTypes.number, size: PropTypes.number })
     .isRequired,

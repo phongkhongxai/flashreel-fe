@@ -7,6 +7,7 @@ import {
   VideoPlaybackResponse,
   VideoResponse,
   VideoStatus,
+  VideoSoundMix,
 } from "../types/api";
 
 export function getFeed(params?: {
@@ -32,6 +33,7 @@ export function publishVideo(input: PublishVideoInput): Promise<VideoResponse> {
   const formData = new FormData();
   formData.append("title", input.title);
   formData.append("videoFile", input.videoFile as Blob);
+  appendSoundMix(formData, input.soundMix);
   return request("/videos", { method: "POST", body: formData });
 }
 
@@ -50,10 +52,18 @@ export function resubmitVideo(
   const formData = new FormData();
   if (input.title) formData.append("title", input.title);
   if (input.videoFile) formData.append("videoFile", input.videoFile as Blob);
+  appendSoundMix(formData, input.soundMix);
   return request(`/videos/${encodeURIComponent(videoId)}/resubmit`, {
     method: "POST",
     body: formData,
   });
+}
+
+function appendSoundMix(form: FormData, mix?: VideoSoundMix) {
+  if (!mix) return;
+  form.append("soundId", mix.soundId);
+  form.append("originalVolume", String(mix.originalVolume));
+  form.append("musicVolume", String(mix.musicVolume));
 }
 
 export function likeVideo(videoId: string): Promise<VideoLikeResponse> {

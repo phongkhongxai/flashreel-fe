@@ -1,20 +1,23 @@
 import { useTranslation } from "react-i18next";
-import { useRef } from "react";
 import { useSelector } from "react-redux";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
-import { useRecordViewMutation } from "../services/consumerRtkApi";
 import usePlaybackSource from "../hooks/usePlaybackSource";
+import { useVideoInteractions } from "../hooks/useVideoInteractions";
 import PropTypes from "prop-types";
-import { trackViewOnce } from "../utils/trackViewOnce";
+import ReelVideoSurface from "./ReelVideoSurface";
 
 export default function MyVideoPlayer({ publicProfile = false }) {
   const { t } = useTranslation();
   const { id, userId } = useParams();
-  const sessionVersion = useSelector((state) => state.auth.sessionVersion);
+  const user = useSelector((state) => state.auth.user);
   const source = usePlaybackSource(id);
-  const [recordView] = useRecordViewMutation();
-  const viewed = useRef(new Set());
+  const interaction = useVideoInteractions({
+    id,
+    user,
+    commentsOpen: false,
+    refetchPlayback: source.refetch,
+  });
   const playback = source.playback;
   const error = source.mediaError
     ? t("consumer.errors.playVideo")
@@ -47,26 +50,31 @@ export default function MyVideoPlayer({ publicProfile = false }) {
         </div>
       )}
       {playback && source.media?.videoUrl && !error && (
-        <video
+        <ReelVideoSurface
           key={id}
-          className="fr-my-video-player"
+          videoId={id}
+          user={user}
+          liked={playback.liked}
+          busy={interaction.busy}
+          onLike={
+            playback.streamUrl
+              ? () => interaction.onLike(playback, true)
+              : undefined
+          }
           src={source.media?.videoUrl}
           poster={source.media?.coverUrl || undefined}
-          controls
           autoPlay
-          playsInline
           onError={source.onMediaError}
-          onPlaying={() => {
-            if (publicProfile)
-              trackViewOnce(id, viewed.current, {
-                recordView: () => recordView({ id, sessionVersion }).unwrap(),
-                playback: async () => (await source.refetch()).data,
-              }).catch(() => {});
-          }}
+          onPlaying={publicProfile ? interaction.onView : undefined}
           onLoadedMetadata={source.onLoadedMetadata}
         >
           {t("consumer.video.unsupported")}
-        </video>
+        </ReelVideoSurface>
+      )}
+      {interaction.actionError && (
+        <p className="fr-error" role="alert">
+          {interaction.actionError}
+        </p>
       )}
     </div>
   );

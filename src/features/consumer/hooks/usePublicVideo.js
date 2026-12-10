@@ -3,9 +3,9 @@ import { useTranslation } from "react-i18next";
 import usePlaybackSource from "./usePlaybackSource";
 import { useVideoInteractions } from "./useVideoInteractions";
 
-export default function usePublicVideo(id, user) {
+export default function usePublicVideo(id, user, targetComment) {
   const { t } = useTranslation();
-  const [commentsOpen, setCommentsOpen] = useState(false),
+  const [commentsOpen, setCommentsOpen] = useState(Boolean(targetComment)),
     [text, setText] = useState("");
   const source = usePlaybackSource(id);
   const interaction = useVideoInteractions({
@@ -15,9 +15,9 @@ export default function usePublicVideo(id, user) {
     refetchPlayback: source.refetch,
   });
   useEffect(() => {
-    setCommentsOpen(false);
+    setCommentsOpen(Boolean(targetComment));
     setText("");
-  }, [id]);
+  }, [id, targetComment]);
   useEffect(() => {
     const close = (event) => {
       if (event.key === "Escape") setCommentsOpen(false);

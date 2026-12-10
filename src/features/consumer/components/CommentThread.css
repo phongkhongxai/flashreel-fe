@@ -1,0 +1,85 @@
+.fr-comments form {
+  position: relative;
+  flex-wrap: wrap;
+}
+.fr-comment-context {
+  flex-basis: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.fr-comment-context button {
+  padding: 0.3rem;
+}
+.fr-comment .fr-thread-actions {
+  display: flex;
+  position: static;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.3rem;
+}
+.fr-thread-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.fr-thread-actions button[aria-pressed="true"],
+.fr-mention {
+  color: var(--red, #fe2c55);
+}
+.fr-comment-thread {
+  min-width: 0;
+}
+.fr-reply-to {
+  margin-inline-start: 0.45rem;
+}
+.fr-thread-row {
+  padding: 0.4rem;
+  border-radius: 0.5rem;
+  overflow-wrap: anywhere;
+}
+.fr-thread-row[data-highlight="true"] {
+  background: color-mix(in srgb, var(--red, #fe2c55) 16%, transparent);
+}
+.fr-thread-replies {
+  margin-inline-start: 1.6rem;
+  padding-inline-start: 0.5rem;
+  border-inline-start: 1px solid var(--line);
+}
+.fr-comments .fr-thread-control {
+  margin-inline-start: 2rem;
+  padding: 0.25rem 0.4rem;
+  background: transparent;
+  color: color-mix(in srgb, var(--muted) 75%, var(--ink));
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.fr-thread-control:hover,
+.fr-thread-actions button:hover {
+  text-decoration: underline;
+}
+.fr-comments .fr-mention-options {
+  position: absolute;
+  inset-inline: 0.6rem;
+  bottom: calc(100% + 0.25rem);
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.4rem;
+  background: var(--panel, Canvas);
+  color: var(--text, CanvasText);
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  max-height: 13rem;
+  overflow: auto;
+  z-index: 2;
+}
+.fr-comments .fr-mention-options button {
+  color: inherit;
+  background: transparent;
+  text-align: start;
+}
+.fr-comments .fr-mention-options button[aria-selected="true"] {
+  background: color-mix(in srgb, var(--red, #fe2c55) 16%, transparent);
+}

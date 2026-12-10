@@ -4,6 +4,7 @@ import { sessionChanged } from "../../../auth/authSlice";
 import { tokenStore } from "../../../auth/tokenStore";
 import { publishVideo, resubmitVideo } from "../../../services/videoApi";
 import { consumerRtkApi } from "./consumerRtkApi";
+import type { VideoSoundMix } from "../../../types/api";
 
 type UploadInput =
   | { title: string; file: Blob; videoId?: undefined }
@@ -29,7 +30,7 @@ const initialState: UploadState = {
 
 export const submitConsumerUpload = createAsyncThunk<
   void,
-  UploadInput & { sessionVersion: number },
+  UploadInput & { sessionVersion: number; soundMix?: VideoSoundMix },
   { state: { auth: AuthState; consumerUpload: UploadState } }
 >(
   "consumerUpload/submit",
@@ -39,9 +40,14 @@ export const submitConsumerUpload = createAsyncThunk<
       await resubmitVideo(input.videoId, {
         title: input.title,
         videoFile: input.file,
+        soundMix: input.soundMix,
       });
     } else {
-      await publishVideo({ title: input.title, videoFile: input.file });
+      await publishVideo({
+        title: input.title,
+        videoFile: input.file,
+        soundMix: input.soundMix,
+      });
     }
 
     if (tokenStore.getGeneration() !== input.sessionVersion) return;

@@ -8,9 +8,12 @@ import { Eye } from "lucide-react";
 import { Volume2 } from "lucide-react";
 import { VolumeX } from "lucide-react";
 import { Play } from "lucide-react";
+import { Pause } from "lucide-react";
 import { ChevronUp } from "lucide-react";
 import { ChevronDown } from "lucide-react";
 import useMediaRefresh from "../hooks/useMediaRefresh";
+import useReelLikeGesture from "../hooks/useReelLikeGesture";
+import ReelLikeBurst from "./ReelLikeBurst";
 import { fmt } from "../utils/formatCount.js";
 import PropTypes from "prop-types";
 function Reel({
@@ -39,31 +42,45 @@ function Reel({
   const { t } = useTranslation();
   const navigate = useNavigate();
   const refreshMedia = useMediaRefresh();
+  const { cancel, tapHandlers, burst, finish } = useReelLikeGesture({
+    videoId: current.id,
+    liked: current.liked,
+    busy,
+    user,
+    onLike: () => onLike(current, true),
+    onSingleTap: toggle,
+  });
   return (
     <div className="fr-reel-wrap">
       <div
         className="fr-reel"
         data-color={current.color}
+        data-like-burst={burst ? "true" : undefined}
+        {...tapHandlers}
+        onPointerCancel={cancel}
         onTouchStart={(e) => (startY.current = e.touches[0].clientY)}
         onTouchEnd={(e) => {
           let d = e.changedTouches[0].clientY - startY.current;
-          if (Math.abs(d) > 60) onMove(d < 0 ? 1 : -1);
+          if (Math.abs(d) > 60) {
+            cancel();
+            onMove(d < 0 ? 1 : -1);
+          }
         }}
         onWheel={(e) => {
-          if (Math.abs(e.deltaY) > 30) onMove(e.deltaY > 0 ? 1 : -1);
+          if (Math.abs(e.deltaY) > 30) {
+            cancel();
+            onMove(e.deltaY > 0 ? 1 : -1);
+          }
         }}
       >
         <video
+          data-reel-tap-surface
           ref={video}
           src={current.videoUrl}
           poster={current.coverUrl || undefined}
           muted={muted}
           loop
           playsInline
-          onClick={toggle}
-          onDoubleClick={() => {
-            if (!current.liked && !busy) onLike(current);
-          }}
           onPlaying={onPlaying}
           onError={onMediaError}
           onLoadedMetadata={onLoadedMetadata}
@@ -76,6 +93,7 @@ function Reel({
           <em>{t("consumer.video.bigStories")}</em>
         </div>
         <div className="fr-reel-shade" />
+        {burst && <ReelLikeBurst key={burst.id} {...burst} onEnd={finish} />}
         <div className="fr-reel-header">
           <span className="fr-reel-tag">
             ✦ &nbsp; {t("consumer.feed.forYou")}
@@ -98,12 +116,19 @@ function Reel({
         </div>
         <button
           className={"fr-play " + (playing ? "is-playing" : "")}
-          onClick={toggle}
+          data-reel-tap-surface
+          onClick={(event) => {
+            if (event.detail === 0) toggle();
+          }}
           aria-label={
             playing ? t("consumer.video.pause") : t("consumer.video.play")
           }
         >
-          <Play fill="currentColor" />
+          {playing ? (
+            <Pause fill="currentColor" />
+          ) : (
+            <Play fill="currentColor" />
+          )}
         </button>
         <div className="fr-reel-caption">
           <div className="fr-author">
@@ -175,6 +200,7 @@ function Reel({
           disabled={busy}
           onClick={() => onLike(current)}
           aria-label={t("consumer.common.like")}
+          aria-pressed={Boolean(current.liked)}
         >
           <span className={current.liked ? "liked" : ""}>
             <Heart fill={current.liked ? "currentColor" : "none"} />
@@ -191,9 +217,18 @@ function Reel({
           <small>{current.commentCount ?? current.comments.length}</small>
         </button>
         <div className="fr-action-divider" />
-        {chatEnabled && <button onClick={() => navigate("/messages?reel=" + encodeURIComponent(current.id))} aria-label={t("chat.share")}>
-          <span><Send /></span>
-        </button>}
+        {chatEnabled && (
+          <button
+            onClick={() =>
+              navigate("/messages?reel=" + encodeURIComponent(current.id))
+            }
+            aria-label={t("chat.share")}
+          >
+            <span>
+              <Send />
+            </span>
+          </button>
+        )}
         <button
           onClick={() => onMove(-1)}
           disabled={index === 0}

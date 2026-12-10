@@ -1,0 +1,19 @@
+.player {
+  position: relative;
+  width: min(100%, 420px);
+  margin-top: 24px;
+  overflow: hidden;
+  border-radius: 16px;
+}
+
+.player :global(.fr-my-video-player) {
+  width: 100%;
+  margin-top: 0;
+}
+
+.gestureSurface {
+  position: absolute;
+  inset: 0 0 min(66px, 28%);
+  cursor: pointer;
+  touch-action: manipulation;
+}

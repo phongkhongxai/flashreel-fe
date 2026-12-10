@@ -20,15 +20,20 @@ import Profile from "../components/Profile.jsx";
 import CreatorProfile from "../components/CreatorProfile.jsx";
 import Chat, { useChatEnabled } from "./Chat.jsx";
 import { useChatConnection } from "./chatConnection";
+import Notifications from "./Notifications";
+import NotificationLink from "./NotificationLink";
+import { useNotificationBadge } from "../hooks/useNotificationBadge";
 function Consumer({ theme, toggleTheme }) {
   const { t } = useTranslation();
   const { loc, requireUser, common } = useConsumer();
   const chatEnabled = useChatEnabled(common.user?.id);
   const connection = useChatConnection(common.user?.id, chatEnabled);
+  const notificationCount = useNotificationBadge(common.user?.id);
+  const notices = common.user ? <NotificationLink count={notificationCount} /> : null;
   return (
     <div className={`fr ${styles.scope}`}>
       <div className="fr-shell">
-        <ConsumerSidebar loc={loc} requireUser={requireUser} chatEnabled={chatEnabled} unread={connection.unread} theme={theme} toggleTheme={toggleTheme} />
+        <ConsumerSidebar loc={loc} requireUser={requireUser} chatEnabled={chatEnabled} unread={connection.unread} theme={theme} toggleTheme={toggleTheme} notices={notices} />
         <main className="fr-main">
           <Routes>
             <Route path="/" element={<Feed {...common} chatEnabled={chatEnabled} />} />
@@ -95,6 +100,7 @@ function Consumer({ theme, toggleTheme }) {
             <Route path="/messages/:conversationId?" element={
               <Guard {...common}><Chat key={common.user?.id} user={common.user} connection={connection} /></Guard>
             } />
+            <Route path="/notifications" element={<Guard {...common}><Notifications /></Guard>} />
             <Route
               path="*"
               element={
@@ -106,8 +112,8 @@ function Consumer({ theme, toggleTheme }) {
             />
           </Routes>
         </main>
-        <UploadStatus />
-        <ConsumerBottomNav requireUser={requireUser} chatEnabled={chatEnabled} unread={connection.unread} theme={theme} toggleTheme={toggleTheme} />
+        {loc.pathname.replace(/\/$/, "") !== "/my-videos" && <UploadStatus />}
+        <ConsumerBottomNav requireUser={requireUser} chatEnabled={chatEnabled} unread={connection.unread} theme={theme} toggleTheme={toggleTheme} notices={notices} />
       </div>
     </div>
   );

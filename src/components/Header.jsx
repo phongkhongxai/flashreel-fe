@@ -1,37 +1,50 @@
 import useHeader from "../features/admin/hooks/useHeader.js";
 import PropTypes from "prop-types";
 import { Languages, LogOut, Search } from "lucide-react";
-export default function Header({ search, onSearch }) {
+import ThemeToggle from "../theme/ThemeToggle";
+export default function Header({
+  title,
+  search,
+  onSearch,
+  theme,
+  toggleTheme,
+}) {
   const { t, i18n, user, isLoggingOut, changeLanguage, handleLogout } =
-    useHeader({
-      search,
-      onSearch,
-    });
+    useHeader();
   return (
     <header className="top">
-      <div>
-        <h1>{t("app.title")}</h1>
+      <div className="admin-title">
+        <h1>{title}</h1>
         <div className="lang">
           {user
             ? t("auth.signedInAs", {
-                name: user.displayName || user.email,
+                name:
+                  user.displayName ||
+                  user.nickname ||
+                  user.username ||
+                  user.email,
               })
             : t("app.subtitle")}
         </div>
       </div>
       <div className="tools">
-        <label className="searchBox">
-          <Search size={17} />
-          <input
-            value={search}
-            onChange={(event) => onSearch(event.target.value)}
-            placeholder={t("search.placeholder")}
-            disabled={isLoggingOut}
-          />
-        </label>
-        <label className="selectBox" aria-label={t("language.label")}>
+        {onSearch && (
+          <label className="searchBox">
+            <Search size={17} />
+            <input
+              value={search}
+              type="search"
+              aria-label={t("search.placeholder")}
+              onChange={(event) => onSearch(event.target.value)}
+              placeholder={t("search.placeholder")}
+              disabled={isLoggingOut}
+            />
+          </label>
+        )}
+        <label className="selectBox">
           <Languages size={17} />
           <select
+            aria-label={t("language.label")}
             value={i18n.resolvedLanguage || i18n.language}
             onChange={changeLanguage}
             disabled={isLoggingOut}
@@ -41,6 +54,7 @@ export default function Header({ search, onSearch }) {
             <option value="zh">{t("language.chinese")}</option>
           </select>
         </label>
+        <ThemeToggle theme={theme} onToggle={toggleTheme} compact />
         <button
           className="iconBtn"
           title={isLoggingOut ? t("button.loggingOut") : t("button.logout")}
@@ -57,6 +71,9 @@ export default function Header({ search, onSearch }) {
   );
 }
 Header.propTypes = {
+  title: PropTypes.string.isRequired,
+  theme: PropTypes.string,
+  toggleTheme: PropTypes.func,
   search: PropTypes.string,
   onSearch: PropTypes.func,
 };

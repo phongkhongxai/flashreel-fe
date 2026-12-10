@@ -1,0 +1,52 @@
+.admin-sounds form,
+.admin-sounds label {
+  display: grid;
+  gap: 0.6rem;
+}
+.admin-sounds form button {
+  justify-self: start;
+}
+.admin-file-control {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  padding: .5rem;
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+}
+.admin-file-control .admin-file-name {
+  color: var(--muted);
+  font-size: .85rem;
+  overflow-wrap: anywhere;
+}
+.admin-file-control input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  height: 100%;
+  cursor: pointer;
+}
+.admin-file-control:focus-within { outline: 2px solid #e4577a; outline-offset: 2px; }
+.admin-file-control[data-disabled="true"] { opacity: .7; }
+.admin-sounds ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.admin-sounds li {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #8885;
+  overflow-wrap: anywhere;
+}
+.admin-sounds li audio {
+  max-width: 100%;
+}
+.admin-sound-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}

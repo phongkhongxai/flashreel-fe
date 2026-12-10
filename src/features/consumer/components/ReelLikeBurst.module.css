@@ -1,0 +1,133 @@
+.burst {
+  position: absolute;
+  z-index: 2;
+  left: clamp(40px, var(--tap-x), calc(100% - 40px));
+  top: clamp(40px, var(--tap-y), calc(100% - 40px));
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  animation: fade 820ms both;
+}
+
+.heart {
+  position: absolute;
+  width: clamp(68px, 15vw, 98px);
+  height: auto;
+  overflow: visible;
+  color: #ff416a;
+  stroke: #fff1f5;
+  filter: drop-shadow(0 5px 12px #940c42b3) drop-shadow(0 0 15px #ff5e91a8);
+  animation: pop 820ms cubic-bezier(0.2, 0.8, 0.25, 1) both;
+}
+
+.ring {
+  position: absolute;
+  inset: -20px;
+  border: 2px solid #ffd3e0;
+  border-radius: 50%;
+  box-shadow: 0 0 22px #ff7c9c7a;
+  animation: ripple 580ms ease-out both;
+}
+
+.sparks i {
+  position: absolute;
+  top: -3px;
+  left: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--glint, #ff93b3);
+  box-shadow: 0 0 8px var(--glint, #ff93b3);
+  animation: scatter 630ms cubic-bezier(0.12, 0.65, 0.26, 1) both;
+}
+.sparks i:nth-child(1) {
+  --angle: 12deg;
+  --reach: 65px;
+}
+.sparks i:nth-child(2) {
+  --angle: 72deg;
+  --reach: 59px;
+  --glint: #ffcf99;
+}
+.sparks i:nth-child(3) {
+  --angle: 133deg;
+  --reach: 72px;
+  --glint: #fff2f7;
+}
+.sparks i:nth-child(4) {
+  --angle: 190deg;
+  --reach: 59px;
+}
+.sparks i:nth-child(5) {
+  --angle: 249deg;
+  --reach: 73px;
+  --glint: #ffcf99;
+}
+.sparks i:nth-child(6) {
+  --angle: 305deg;
+  --reach: 68px;
+  --glint: #fff2f7;
+}
+
+@keyframes fade {
+  0%,
+  66% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes pop {
+  0% {
+    transform: translate(-50%, -50%) rotate(var(--tilt)) scale(0.32);
+  }
+  34% {
+    transform: translate(-50%, -55%) rotate(var(--tilt)) scale(1.16);
+  }
+  52%,
+  66% {
+    transform: translate(-50%, -52%) rotate(var(--tilt)) scale(0.98);
+  }
+  100% {
+    transform: translate(-50%, -78%) rotate(var(--tilt)) scale(0.88);
+  }
+}
+@keyframes ripple {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.65);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.8);
+  }
+}
+@keyframes scatter {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--angle)) translateX(25px) scale(0.5);
+  }
+  26% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--angle)) translateX(var(--reach)) rotate(65deg)
+      scale(0.3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .burst {
+    animation-duration: 380ms;
+  }
+  .heart {
+    animation: none;
+    transform: translate(-50%, -50%);
+  }
+  .ring,
+  .sparks {
+    display: none;
+  }
+}

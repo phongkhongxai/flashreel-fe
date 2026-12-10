@@ -2,10 +2,8 @@ import ReviewTable from "./ReviewTable.jsx";
 import { useTranslation } from "react-i18next";
 import { ListFilter } from "lucide-react";
 import { statusCodes } from "../../../constants/reviewConfig";
-import Metric from "../../../components/Metric";
 import PropTypes from "prop-types";
 function ReviewWorkspace({
-  metrics,
   status,
   onStatus,
   videos,
@@ -14,32 +12,24 @@ function ReviewWorkspace({
   error,
   pageInfo,
   onPage,
+  onRetry,
 }) {
   const { t, i18n } = useTranslation();
   const canGoPrevious = pageInfo.page > 0;
   const canGoNext = !pageInfo.last && pageInfo.page + 1 < pageInfo.totalPages;
   return (
     <>
-      <p className="note">
-        Số lượng dựa trên các video đang hiển thị ở trang này.
-      </p>
-      <section className="grid">
-        <Metric label={t("metric.pending")} value={metrics.pending} />
-        <Metric label={t("status.APPROVED")} value={metrics.approved} />
-        <Metric label={t("status.REJECTED")} value={metrics.rejected} />
-        <Metric label={t("metric.averageHandlingTime")} value="—" />
-      </section>
-
-      <section className="panel" aria-busy={isLoading}>
+      <section className="panel admin-review" aria-busy={isLoading}>
         <div className="panelHead">
           <strong>
             <ListFilter size={17} /> {t("table.reviewList")}
           </strong>
-          <div className="filters">
+          <div className="filters" role="group" aria-label={t("table.status")}>
             {statusCodes.map((key) => (
               <button
                 key={key}
                 className={status === key ? "chip on" : "chip"}
+                aria-pressed={status === key}
                 disabled={isLoading}
                 onClick={() => onStatus(key)}
               >
@@ -57,6 +47,7 @@ function ReviewWorkspace({
           i18n={i18n}
           status={status}
           pageInfo={pageInfo}
+          onRetry={onRetry}
         />
         <footer className="pagination">
           <span>
@@ -88,11 +79,7 @@ function ReviewWorkspace({
   );
 }
 ReviewWorkspace.propTypes = {
-  metrics: PropTypes.shape({
-    pending: PropTypes.number,
-    approved: PropTypes.number,
-    rejected: PropTypes.number,
-  }),
+  onRetry: PropTypes.func,
   status: PropTypes.string,
   onStatus: PropTypes.func,
   videos: PropTypes.array,

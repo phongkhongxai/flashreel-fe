@@ -117,14 +117,22 @@ export type UpdateMyProfileInput = {
   avatarUrl?: string;
 };
 
+export type VideoSoundMix = {
+  soundId: string;
+  originalVolume: number;
+  musicVolume: number;
+};
+
 export type PublishVideoInput = {
   title: string;
   videoFile: UploadableFile;
+  soundMix?: VideoSoundMix;
 };
 
 export type ResubmitVideoInput = {
   title?: string;
   videoFile?: UploadableFile;
+  soundMix?: VideoSoundMix;
 };
 
 export type RejectVideoInput = {

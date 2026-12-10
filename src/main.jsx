@@ -7,7 +7,6 @@ import AppRoutes from "./features/admin/components/AppRoutes";
 import Consumer from "./features/consumer/components/Consumer";
 import "./i18n";
 import { useTheme } from "./theme/useTheme";
-import ThemeToggle from "./theme/ThemeToggle";
 import "./theme/theme.css";
 function Root() {
   const { pathname } = useLocation();
@@ -15,7 +14,7 @@ function Root() {
   return pathname.startsWith("/admin") ||
     pathname === "/authenticate" ||
     pathname === "/mobile/oauth/callback" ? (
-    <><div className="admin-theme-control"><ThemeToggle theme={theme} onToggle={toggleTheme} /></div><AppRoutes /></>
+    <AppRoutes theme={theme} toggleTheme={toggleTheme} />
   ) : (
     <Consumer theme={theme} toggleTheme={toggleTheme} />
   );

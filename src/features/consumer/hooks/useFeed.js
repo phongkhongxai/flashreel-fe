@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useFeedInfiniteQuery } from "../services/consumerRtkApi";
 import { uniquePages, useVideoInteractions } from "./useVideoInteractions";
 import usePlaybackSource from "./usePlaybackSource";
+import useFeedCommentUpdates from "./useFeedCommentUpdates";
 
 export default function useFeed({ user, requireUser }) {
   const { t } = useTranslation();
@@ -20,9 +21,12 @@ export default function useFeed({ user, requireUser }) {
   const [waitingForNext, setWaitingForNext] = useState(false);
   const items = uniquePages(query.currentData);
   const item = items[index];
-  const source = usePlaybackSource(item?.id);
+  const activeId = item?.id;
+  const syncThread = comments && Boolean(user?.id);
+  useFeedCommentUpdates(activeId, syncThread, sessionVersion);
+  const source = usePlaybackSource(activeId);
   const interaction = useVideoInteractions({
-    id: item?.id,
+    id: activeId,
     user,
     commentsOpen: comments,
     requireUser,

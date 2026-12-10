@@ -98,6 +98,8 @@ export const consumerRtkApi = createApi({
     "Comments",
     "Profile",
     "Follow",
+    "Notifications",
+    "Thread",
   ],
   keepUnusedDataFor: 60,
   endpoints: (build) => ({
@@ -177,7 +179,7 @@ export const consumerRtkApi = createApi({
       infiniteQueryOptions: infiniteOptions,
       query: ({ queryArg, pageParam }) => ({
         path: `/videos/${enc(queryArg.id)}/comments/cursor`,
-        options: { query: { cursor: pageParam, size: 20 } },
+        options: { query: { cursor: pageParam, size: 20, threaded: true } },
         sessionVersion: queryArg.sessionVersion,
       }),
       providesTags: (_result, _error, arg) => [
@@ -345,11 +347,11 @@ export const consumerRtkApi = createApi({
         }
       },
     }),
-    addComment: build.mutation<CommentResponse, VideoArg & { content: string }>(
+    addComment: build.mutation<CommentResponse, VideoArg & { content: string; mentionedUserIds?: string[] }>(
       {
         query: (arg) => ({
           path: `/videos/${enc(arg.id)}/comments`,
-          options: { method: "POST", body: { content: arg.content } },
+          options: { method: "POST", body: { content: arg.content, mentionedUserIds: arg.mentionedUserIds } },
           sessionVersion: arg.sessionVersion,
         }),
         invalidatesTags: (_result, error, arg) =>
@@ -389,6 +391,7 @@ export const consumerRtkApi = createApi({
           ? []
           : [
               { type: "Comments", id: arg.id },
+                { type: "Thread", id: arg.id },
               { type: "Video", id: arg.id },
             ],
       async onQueryStarted(arg, { dispatch, getState, queryFulfilled }) {

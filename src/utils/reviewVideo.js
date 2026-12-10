@@ -4,7 +4,7 @@ export function mapReviewVideo(video, index) {
   return {
     id: video.id,
     title: video.title || video.id,
-    author: video.authorNickname || video.authorEmail || 'Unknown',
+    author: video.authorNickname || video.authorEmail || '',
     authorAvatar: video.authorAvatar || '',
     email: video.authorEmail || '',
     uploadedAt: video.uploadTime || '',

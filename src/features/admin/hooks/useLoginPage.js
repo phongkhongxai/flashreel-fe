@@ -2,18 +2,25 @@ import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { LANGUAGE_STORAGE_KEY } from "../../../i18n";
-import { useAuth } from "../../../auth";
+import { useDispatch } from "react-redux";
+import { loginAsAdmin } from "../../../auth/authSlice";
+import { useAdminSession } from "./useAdminSession";
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 function useLoginPage() {
   const { t, i18n } = useTranslation();
-  const { isAuthenticated, login } = useAuth();
+  const { authorized, checking, denied } = useAdminSession();
+  const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const returnTo = location.state?.from?.pathname || "/admin";
+  const from = location.state?.from;
+  const returnTo =
+    from?.pathname?.startsWith("/admin/") && from.pathname !== "/admin/login"
+      ? from.pathname + (from.search || "") + (from.hash || "")
+      : "/admin";
   function changeLanguage(event) {
     const nextLanguage = event.target.value;
     i18n.changeLanguage(nextLanguage);
@@ -45,12 +52,20 @@ function useLoginPage() {
     setIsSubmitting(true);
     setError("");
     try {
-      await login(identifier.trim(), password);
+      await dispatch(loginAsAdmin(identifier.trim(), password));
       navigate(returnTo, {
         replace: true,
       });
     } catch (requestError) {
-      setError(requestError?.message || t("auth.loginFailed"));
+      setError(
+        t(
+          requestError?.code === 1007
+            ? "admin.onlyAdmins"
+            : requestError?.status
+              ? "auth.loginFailed"
+              : "admin.connectionFailed",
+        ),
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -58,7 +73,9 @@ function useLoginPage() {
   return {
     t,
     i18n,
-    isAuthenticated,
+    authorized,
+    checking,
+    adminOnly: denied || Boolean(location.state?.adminOnly),
     identifier,
     setIdentifier,
     password,
@@ -68,7 +85,6 @@ function useLoginPage() {
     isSubmitting,
     returnTo,
     changeLanguage,
-    validate,
     submit,
   };
 }

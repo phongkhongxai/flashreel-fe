@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { dismissUpload } from "../services/uploadSlice";
 
-export default function UploadStatus() {
+export default function UploadStatus({ inline = false }) {
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const { title, videoId, status, error } = useSelector(
@@ -27,6 +27,7 @@ export default function UploadStatus() {
     <aside
       className="fr-upload-status"
       data-state={status}
+      data-inline={inline || undefined}
       aria-label={t("consumer.upload.taskLabel")}
     >
       <Icon size={20} aria-hidden="true" />
@@ -34,7 +35,7 @@ export default function UploadStatus() {
         <strong>{t(statusKey)}</strong>
         <span title={title}>{title}</span>
         {failed && error && <small>{error}</small>}
-        {!uploading && (
+        {!uploading && (failed || !inline) && (
           <Link
             to={failed ? retryPath : "/my-videos"}
             onClick={() => dispatch(dismissUpload())}

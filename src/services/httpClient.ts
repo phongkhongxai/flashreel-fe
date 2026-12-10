@@ -6,7 +6,7 @@ export type RequestOptions = {
   body?: unknown;
   query?: Record<string, string | number | boolean | undefined | null>;
   auth?: boolean;
-  responseType?: "json" | "text" | "void";
+  responseType?: "json" | "text" | "void" | "blob";
   unwrap?: boolean;
   headers?: Record<string, string>;
   skipAuthRefresh?: boolean;
@@ -50,6 +50,7 @@ async function parse<T>(
   options: RequestOptions,
 ): Promise<T> {
   if (response.status === 204) return undefined as T;
+  if (response.ok && options.responseType === "blob") return await response.blob() as T;
   const text = await response.text();
   let data: unknown;
   try {

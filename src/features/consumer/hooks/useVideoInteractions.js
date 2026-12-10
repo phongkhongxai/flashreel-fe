@@ -36,7 +36,7 @@ export function useVideoInteractions({
   const store = useStore();
   const commentsQuery = useCommentsInfiniteQuery(
     { id, sessionVersion },
-    { skip: !id || !user || !commentsOpen },
+    { skip: !id || !user || !commentsOpen, refetchOnMountOrArgChange: true },
   );
   const [like] = useLikeMutation();
   const [follow] = useFollowMutation();
@@ -49,6 +49,7 @@ export function useVideoInteractions({
   const lock = useRef(false);
   const viewed = useRef(new Set());
   const comments = uniquePages(commentsQuery.currentData).map((c) => ({
+    ...c,
     id: c.id,
     authorId: c.authorId,
     author: c.authorNickname || "FlashReel",
@@ -92,9 +93,9 @@ export function useVideoInteractions({
       if (commentsQuery.hasNextPage && !commentsQuery.isFetchingNextPage)
         commentsQuery.fetchNextPage();
     },
-    onLike: (video) =>
+    onLike: (video, liked = !video.liked) =>
       run(() =>
-        like({ id: video.id, liked: !video.liked, sessionVersion }).unwrap(),
+        like({ id: video.id, liked, sessionVersion }).unwrap(),
       ),
     onFollow: (video) =>
       run(() =>
@@ -104,8 +105,8 @@ export function useVideoInteractions({
           sessionVersion,
         }).unwrap(),
       ),
-    onAddComment: (content) =>
-      run(() => addComment({ id, content, sessionVersion }).unwrap(), true),
+    onAddComment: (content, mentionedUserIds) =>
+      run(() => addComment({ id, content, mentionedUserIds, sessionVersion }).unwrap(), true),
     onDeleteComment: (commentId) =>
       run(
         () => deleteComment({ id, commentId, sessionVersion }).unwrap(),

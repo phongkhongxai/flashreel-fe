@@ -1,14 +1,39 @@
 import { useTranslation } from "react-i18next";
 import useUpload from "../hooks/useUpload.js";
 import { Link } from "react-router-dom";
-import { UploadCloud } from "lucide-react";
-import { ArrowLeft } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  FileVideo,
+  ShieldCheck,
+  UploadCloud,
+} from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { submitConsumerUpload } from "../services/uploadSlice";
 import PropTypes from "prop-types";
+import { useRef, useState } from "react";
+import { useSoundPreview } from "../../../services/useSoundLibrary";
+import useMixPlayback from "../hooks/useMixPlayback";
+import SoundMixer from "./SoundMixer";
+import styles from "./VideoStudio.module.css";
 function Upload({ resubmit }) {
   const { t } = useTranslation();
   const dispatch = useDispatch();
+  const [sound, setSound] = useState(null);
+  const [original, setOriginal] = useState(100);
+  const [music, setMusic] = useState(35);
+  const [dragging, setDragging] = useState(false);
+  const fileInput = useRef(null);
+  const videoPreview = useRef(null);
+  const audioPreview = useRef(null);
+  const preview = useSoundPreview(sound?.id);
+  const enableMix = useMixPlayback(
+    videoPreview,
+    audioPreview,
+    preview.url,
+    sound ? original : 100,
+    music,
+  );
   const sessionVersion = useSelector((state) => state.auth.sessionVersion);
   const isSubmitting = useSelector(
     (state) => state.consumerUpload.status === "uploading",
@@ -18,17 +43,20 @@ function Upload({ resubmit }) {
       resubmit,
     });
   return (
-    <div className="fr-page fr-form-page">
-      <Link className="fr-back" to={resubmit ? "/my-videos" : "/"}>
+    <div className={`fr-page ${styles.page}`}>
+      <Link className={styles.back} to={resubmit ? "/my-videos" : "/"}>
         <ArrowLeft size={16} />
         {t("consumer.common.back")}
       </Link>
-      <span className="fr-eyebrow">{t("consumer.upload.eyebrow")}</span>
-      <h1>
-        {resubmit ? t("consumer.upload.resubmit") : t("consumer.upload.title")}
-      </h1>
-      <p>{t("consumer.upload.description")}</p>
+      <header className={styles.heading}>
+        <h1>
+          {resubmit
+            ? t("consumer.upload.resubmit")
+            : t("consumer.upload.title")}
+        </h1>
+      </header>
       <form
+        className={styles.uploadGrid}
         onSubmit={(e) => {
           e.preventDefault();
           if (!resubmit && !file) {
@@ -43,70 +71,172 @@ function Upload({ resubmit }) {
               file: file || undefined,
               videoId: resubmit ? id : undefined,
               sessionVersion,
+              soundMix:
+                sound && file
+                  ? {
+                      soundId: sound.id,
+                      originalVolume: original,
+                      musicVolume: music,
+                    }
+                  : undefined,
             }),
           );
           nav("/my-videos");
         }}
       >
-        <label
-          className="fr-upload-zone"
+        <section
+          className={`${styles.panel} ${styles.mediaPanel}`}
+          data-dragging={dragging}
+          aria-labelledby="video-file-title"
           onDragOver={(e) => e.preventDefault()}
+          onDragEnter={(e) => {
+            if (e.dataTransfer.types.includes("Files")) setDragging(true);
+          }}
+          onDragLeave={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget)) setDragging(false);
+          }}
           onDrop={(e) => {
             e.preventDefault();
+            setDragging(false);
             pick(e.dataTransfer.files[0]);
           }}
         >
+          <h2 id="video-file-title">{t("consumer.upload.videoFile")}</h2>
           {url ? (
-            <video
-              src={url}
-              controls
-              onLoadedMetadata={(e) => {
-                let d = e.currentTarget.duration;
-                if (d < 5 || d > 180) setError(t("consumer.upload.duration"));
-              }}
-              onError={() => setError(t("consumer.upload.unreadable"))}
-            />
+            <div className={styles.preview}>
+              <video
+                ref={videoPreview}
+                src={url}
+                controls
+                playsInline
+                preload="metadata"
+                onPointerDown={enableMix}
+                onKeyDown={enableMix}
+                onPlay={enableMix}
+                onLoadedMetadata={(e) => {
+                  let d = e.currentTarget.duration;
+                  if (d < 5 || d > 180) setError(t("consumer.upload.duration"));
+                }}
+                onError={() => setError(t("consumer.upload.unreadable"))}
+              />
+            </div>
           ) : (
-            <>
-              <span>
-                <UploadCloud size={28} />
+            <div className={styles.dropzone}>
+              <span className={styles.symbol}>
+                <UploadCloud size={27} />
               </span>
-              <b>{t("consumer.upload.choose")}</b>
-              <small>{t("consumer.upload.drop")}</small>
-              <em>{t("consumer.upload.formats")}</em>
-            </>
+              <button
+                type="button"
+                className={styles.primary}
+                onClick={() => fileInput.current?.click()}
+              >
+                {t("consumer.upload.chooseFile")}
+              </button>
+              <p>
+                {t(
+                  resubmit
+                    ? "consumer.upload.keepVideo"
+                    : "consumer.upload.drop",
+                )}
+              </p>
+            </div>
           )}
           <input
+            ref={fileInput}
+            hidden
             type="file"
             accept="video/mp4,video/quicktime,.mov"
-            onChange={(e) => pick(e.target.files[0])}
+            onChange={(e) => {
+              pick(e.target.files[0]);
+              e.target.value = "";
+            }}
           />
-        </label>
-        {file && <p>{file.name}</p>}
-        <label>
-          {t("consumer.upload.videoTitle")}
-          <small>{title.length}/60</small>
-          <input
-            required
-            maxLength={60}
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder={t("consumer.upload.placeholder")}
-          />
-        </label>
-        <div className="fr-note">{t("consumer.upload.reviewNote")}</div>
-        {error && <p className="fr-error">{error}</p>}
-        <button
-          className="fr-primary"
-          disabled={isSubmitting || !!error || !title.trim()}
+          {file && (
+            <div className={styles.fileRow}>
+              <FileVideo size={19} aria-hidden="true" />
+              <span title={file.name}>{file.name}</span>
+              <button
+                type="button"
+                className={styles.secondary}
+                onClick={() => fileInput.current?.click()}
+              >
+                {t("consumer.upload.changeFile")}
+              </button>
+            </div>
+          )}
+          <small className={styles.muted}>{t("consumer.upload.formats")}</small>
+        </section>
+        <section
+          className={`${styles.panel} ${styles.details}`}
+          aria-labelledby="video-details-title"
         >
-          {isSubmitting
-            ? t("consumer.upload.submitting")
-            : resubmit
-              ? t("consumer.upload.resubmitReview")
-              : t("consumer.upload.submitReview")}{" "}
-          <span>→</span>
-        </button>
+          <h2 id="video-details-title">{t("consumer.upload.details")}</h2>
+          <label className={styles.titleField}>
+            <span>{t("consumer.upload.videoTitle")}</span>
+            <small aria-hidden="true">{title.length}/60</small>
+            <input
+              required
+              maxLength={60}
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder={t("consumer.upload.placeholder")}
+            />
+          </label>
+          <audio
+            ref={audioPreview}
+            src={preview.url}
+            preload="auto"
+            loop
+            hidden
+          />
+          {file && (
+            <SoundMixer
+              sound={sound}
+              setSound={(next) => {
+                videoPreview.current?.pause();
+                setSound(next);
+              }}
+              preview={preview}
+              original={original}
+              music={music}
+              setOriginal={setOriginal}
+              setMusic={setMusic}
+              play={() => {
+                enableMix();
+                const video = videoPreview.current;
+                if (!video) return;
+                if (video.paused)
+                  void video
+                    .play()
+                    .catch(() => setError(t("consumer.upload.unreadable")));
+                else video.pause();
+              }}
+            />
+          )}
+          <div className={styles.note}>
+            <ShieldCheck size={18} aria-hidden="true" />
+            {t("consumer.upload.reviewNote")}
+          </div>
+          {error && (
+            <p className={styles.error} role="alert">
+              {error}
+            </p>
+          )}
+          <button
+            className={styles.primary}
+            type="submit"
+            disabled={
+              isSubmitting || !!error || !title.trim() || (!resubmit && !file)
+            }
+          >
+            {isSubmitting
+              ? t("consumer.upload.submitting")
+              : resubmit
+                ? t("consumer.upload.resubmitReview")
+                : t("consumer.upload.submitReview")}{" "}
+            <ArrowUpRight size={17} aria-hidden="true" />
+          </button>
+        </section>
       </form>
     </div>
   );

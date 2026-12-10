@@ -7,7 +7,7 @@
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "test": "node --test tests/*.test.mjs",
-    "typecheck": "tsc --noEmit --skipLibCheck --moduleResolution bundler --target es2022 --module esnext --allowJs --checkJs false --jsx react-jsx src/vite-env.d.ts src/store.ts src/auth/authSlice.ts src/features/consumer/services/consumerRtkApi.ts",
+    "typecheck": "tsc --noEmit --skipLibCheck --moduleResolution bundler --target es2022 --module esnext --allowJs --checkJs false --jsx react-jsx src/vite-env.d.ts src/store.ts src/auth/authSlice.ts src/features/admin/services/adminSessionApi.ts src/features/consumer/services/consumerRtkApi.ts src/features/consumer/services/notificationApi.ts src/features/consumer/services/threadApi.ts",
     "preview": "vite preview --host 0.0.0.0"
   },
   "dependencies": {

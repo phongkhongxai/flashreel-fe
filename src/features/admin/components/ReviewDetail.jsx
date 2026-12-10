@@ -51,26 +51,27 @@ function ReviewDetail({
         <StatusBadge status={video.status} />
       </header>
       <div className="layout">
-        <div className={`preview ${video.palette}`}>
-          {video.videoPreviewUrl ? (
-            <video
-              className="previewVideo"
-              autoPlay
-              controls
-              muted
-              playsInline
-              poster={video.coverUrl || undefined}
-              preload="metadata"
-              src={video.videoPreviewUrl}
-            />
-          ) : (
-            <Play className="play" size={58} fill="currentColor" />
-          )}
-          <div className="caption">
+        <div className="admin-preview-panel">
+          <div className={`preview ${video.palette}`}>
+            {video.videoPreviewUrl ? (
+              <video
+                className="previewVideo"
+                controls
+                muted
+                playsInline
+                poster={video.coverUrl || undefined}
+                preload="metadata"
+                src={video.videoPreviewUrl}
+              />
+            ) : (
+              <div className="admin-preview-empty">
+                <Play size={28} />
+                {t("admin.previewUnavailable")}
+              </div>
+            )}
+          </div>
+          <div className="admin-preview-title">
             <h2>{getVideoTitle(video, t)}</h2>
-            <p>
-              @{video.author} · {t("detail.firstFrameCover")} · {video.duration}
-            </p>
           </div>
         </div>
         <div>
@@ -125,9 +126,6 @@ function ReviewDetail({
                       {submittingAction === "reject"
                         ? t("button.rejecting")
                         : t("button.reject")}
-                    </button>
-                    <button className="btn" disabled={isSubmitting}>
-                      {t("button.saveNote")}
                     </button>
                   </>
                 )}

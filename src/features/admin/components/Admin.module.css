@@ -199,7 +199,8 @@
   display: grid;
   gap: 8px;
 }
-:global(.nav button) {
+:global(.nav button),
+:global(.nav a) {
   display: flex;
   gap: 10px;
   align-items: center;
@@ -210,6 +211,7 @@
   padding: 12px;
   font-weight: 800;
   text-align: left;
+  text-decoration: none;
 }
 :global(.nav .on) {
   color: #fff;
@@ -737,4 +739,167 @@
 
 .scope {
   display: contents;
+}
+
+.scope :global(.admin-shell) {
+  --admin-accent: #a82349;
+  --admin-wash: color-mix(in srgb, var(--admin-accent) 9%, var(--panel));
+  --admin-inset: color-mix(in srgb, var(--ink) 4%, var(--panel));
+  grid-template-columns: 226px minmax(0, 1fr);
+  background: var(--bg);
+}
+
+:global(html[data-theme="dark"]) .scope :global(.admin-shell) {
+  --admin-accent: #ff99b5;
+}
+
+.scope :global(.admin-shell .side) {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  overflow-y: auto;
+  padding: 24px 14px;
+}
+.scope :global(.admin-shell .brand) { padding-inline: 8px; }
+.scope :global(.admin-shell .nav a) { min-height: 44px; font-size: 0.875rem; font-weight: 650; }
+.scope :global(.admin-shell .nav a svg) { flex: none; }
+.scope :global(.admin-shell .nav a:hover) { background: #ffffff13; color: #fff; }
+.scope :global(.admin-shell .nav a.on) { background: #ffffff18; box-shadow: inset 3px 0 #ff708c; }
+.scope :global(.admin-main) {
+  width: 100%;
+  max-width: 1540px;
+  margin-inline: auto;
+  padding: clamp(16px, 3vw, 34px);
+}
+.scope :global(.admin-main .top) {
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.scope :global(.admin-title) { min-width: 0; overflow-wrap: anywhere; }
+.scope :global(.admin-title h1) { font-size: clamp(1.45rem, 2.5vw, 1.85rem); line-height: 1.2; }
+.scope :global(.admin-title .lang) { margin-top: 6px; }
+.scope :global(.admin-main .tools), .scope :global(.loginTools) { gap: 8px; }
+.scope :global(.admin-main .tools .theme-toggle), .scope :global(.loginTools .theme-toggle) {
+  width: auto;
+  min-height: 40px;
+}
+.scope :global(.admin-main .iconBtn) { display: grid; place-items: center; }
+.scope :global(.admin-main :is(.searchBox,.selectBox,.iconBtn)),
+.scope :global(.loginTools .selectBox),
+.scope :global(.admin-main .btn:not(.primary,.pass,.reject)) {
+  background: var(--panel);
+  color: var(--ink);
+}
+.scope :global(.searchBox input), .scope :global(.selectBox select) { color: inherit; min-width: 0; }
+.scope :global(.selectBox select) { color-scheme: light; }
+:global(html[data-theme="dark"]) .scope :global(.selectBox select) { color-scheme: dark; }
+.scope :global(.admin-main .btn) { min-height: 38px; margin: 0; font-size: .875rem; font-weight: 650; }
+.scope :global(.admin-main .btn:hover:not(:disabled)) { filter: brightness(.92); }
+.scope :global(.admin-main .btn.primary), .scope :global(.loginButton.primary) { background: #b3214a; }
+.scope :global(.admin-main .pass.btn) { background: #087553; }
+.scope :global(.admin-main .reject.btn) { background: #b3214a; }
+.scope :global(.admin-main .back) { color: var(--admin-accent); min-height: 40px; }
+.scope :global(:is(button,a,input,select,textarea):focus-visible) { outline: 2px solid #e4577a; outline-offset: 2px; }
+.scope :global(.admin-main .searchBox:focus-within) { box-shadow: 0 0 0 2px var(--admin-accent); }
+.scope :global(.admin-main :is(.panel,.card,.admin-preview-panel)) {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: 0 2px 8px #141d3010;
+}
+.scope :global(.admin-main :is(.panelHead,.pagination,td,th)) { border-color: var(--line); }
+.scope :global(.admin-main th) { background: var(--admin-inset); color: var(--muted); }
+.scope :global(.admin-main .chip) { background: var(--panel); color: var(--ink); }
+.scope :global(.admin-main .chip.on) { background: var(--admin-wash); color: var(--admin-accent); border-color: currentColor; }
+.scope :global(.admin-main .tableError) { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 16px; }
+.scope :global(.admin-review-table .videoCell) { min-width: 0; }
+.scope :global(.admin-review-table :is(.videoCell,.user) div) { min-width: 0; overflow-wrap: anywhere; }
+.scope :global(.admin-review-table .thumb) { width: 43px; height: 58px; overflow: hidden; }
+.scope :global(.admin-review-table .avatar) { flex: none; }
+.scope :global(.admin-row-actions .btn) { margin: 2px 4px 2px 0; white-space: nowrap; }
+.scope :global(.admin-main .layout) { grid-template-columns: minmax(220px, .8fr) minmax(0, 1.2fr); align-items: start; }
+.scope :global(.admin-preview-panel) { overflow: hidden; }
+.scope :global(.admin-main .preview) { height: clamp(240px, 58vh, 570px); border-radius: 0; }
+.scope :global(.admin-preview-title) { padding: 12px 16px; overflow-wrap: anywhere; }
+.scope :global(.admin-preview-title h2) { margin: 0; font-size: 1rem; }
+.scope :global(.admin-preview-empty) { display: grid; place-content: center; justify-items: center; gap: .5rem; height: 100%; }
+.scope :global(.admin-main .kv strong) { min-width: 0; overflow-wrap: anywhere; }
+.scope :global(.admin-main .kv span) { color: var(--muted); }
+.scope :global(.admin-main :is(.reason,.textarea)) { background: var(--admin-inset); color: var(--ink); }
+.scope :global(.admin-main .reason.on) { background: var(--admin-wash); border-color: var(--admin-accent); color: var(--admin-accent); }
+.scope :global(.admin-main .textarea) { min-height: 92px; }
+.scope :global(.admin-main .admin-workspace) {
+  display: grid;
+  grid-template-columns: minmax(240px,.8fr) minmax(0,1.2fr);
+  gap: 18px;
+  align-items: start;
+}
+.scope :global(.admin-workspace .panel) { padding: clamp(14px, 2.3vw, 22px); max-width: none; min-width: 0; }
+.scope :global(.admin-workspace h2) { font-size: 1.05rem; margin: 0 0 12px; }
+.scope :global(.admin-workspace form h2) { margin-bottom: 4px; }
+.scope :global(.admin-workspace :is(input,select,textarea)) {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--admin-inset);
+  color: var(--ink);
+}
+.scope :global(.admin-workspace :is(article,li)) { border-color: var(--line); }
+.scope :global(.admin-workspace .admin-sound-actions) { gap: 6px; }
+.scope :global(.admin-character-count) { text-align: end; }
+.scope :global(.admin-confirm) { background: var(--admin-wash); color: var(--admin-accent); border-radius: 8px; padding: 10px 12px; margin: 0; }
+.scope :global(.admin-notice-recipients button) {
+  width: 100%; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--admin-inset); color: var(--ink); padding: 8px 10px; text-align: start; overflow-wrap: anywhere;
+}
+.scope :global(.admin-policy-document) { max-width: 760px; line-height: 1.7; }
+.scope :global(.admin-policy-document header) { display: flex; align-items: start; justify-content: space-between; gap: 10px; }
+.scope :global(.admin-policy-document p) { margin: 0; }
+.scope :global(.loginTools) { align-items: center; flex-wrap: wrap; }
+.scope :global(.loginPreview) { margin-top: clamp(54px, 16vh, 180px); }
+
+@media (max-width: 1000px) {
+  .scope :global(.admin-shell) { grid-template-columns: minmax(0, 1fr); }
+  .scope :global(.admin-shell .side) {
+    position: static;
+    display: block;
+    height: auto;
+    padding: 10px 14px;
+  }
+  .scope :global(.admin-shell .brand) { margin-bottom: 8px; padding-inline: 0; font-size: 1rem; }
+  .scope :global(.admin-shell .brand .mark) { width: 30px; height: 30px; border-radius: 8px; }
+  .scope :global(.admin-shell .nav) { display: flex; flex-wrap: wrap; gap: 5px; }
+  .scope :global(.admin-shell .nav a) { padding: 8px 10px; }
+  .scope :global(.loginHero) { min-height: auto; }
+  .scope :global(.loginPreview) { margin-top: 20px; }
+}
+
+@media (max-width: 760px) {
+  .scope :global(.admin-main .top) { align-items: stretch; }
+  .scope :global(.admin-main .searchBox) { flex: 1 0 100%; }
+  .scope :global(.admin-main .searchBox input) { width: 100%; }
+  .scope :global(.admin-main .panelHead) { align-items: start; flex-direction: column; }
+  .scope :global(.admin-main :is(.layout,.admin-workspace)) { grid-template-columns: minmax(0,1fr); }
+  .scope :global(.admin-review-table thead) { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .scope :global(.admin-review-table tbody) { display: block; }
+  .scope :global(.admin-review-table tr) { display: grid; gap: 6px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  .scope :global(.admin-review-table td) { padding: 2px 0; border: 0; overflow-wrap: anywhere; }
+  .scope :global(.admin-review-table td[data-label]) { display: grid; grid-template-columns: minmax(82px,.65fr) minmax(0,1.35fr); gap: 8px; align-items: center; }
+  .scope :global(.admin-review-table td[data-label]::before) { content: attr(data-label); color: var(--muted); font-size: .8rem; }
+  .scope :global(.admin-review-table .admin-row-actions) { display: flex; gap: 6px; flex-wrap: wrap; }
+  .scope :global(.admin-main .pagination) { flex-wrap: wrap; }
+  .scope :global(.admin-main .preview) { height: clamp(210px,52vh,380px); }
+}
+
+@media (max-width: 560px) {
+  .scope :global(.admin-shell .nav) { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .scope :global(.admin-shell .nav a) { font-size: .8rem; gap: 7px; }
+}
+
+@media (min-width: 1180px) {
+  .scope :global(.admin-review-table .admin-row-actions) { white-space: nowrap; }
 }

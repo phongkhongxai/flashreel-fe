@@ -127,6 +127,7 @@ function Feed({ user, requireUser, chatEnabled }) {
             />
             {comments && (
               <CommentPanel
+                key={current.id}
                 current={current}
                 setComments={setComments}
                 onAddComment={onAddComment}

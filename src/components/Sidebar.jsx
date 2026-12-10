@@ -1,12 +1,13 @@
-import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
-import { Eye, FileText, Play, Video } from "lucide-react";
-export default function Sidebar({ view, onView }) {
+import { Bell, FileText, Music2, Play, Video } from "lucide-react";
+import { NavLink } from "react-router-dom";
+export default function Sidebar({ onReview }) {
   const { t } = useTranslation();
   const items = [
-    ["review", Video, t("nav.review")],
-    ["detail", Eye, t("nav.detail")],
-    ["policies", FileText, t("nav.policies")],
+    ["/admin", Video, t("nav.review")],
+    ["/admin/notifications", Bell, t("notifications.adminTitle")],
+    ["/admin/sounds", Music2, t("sounds.library")],
+    ["/admin/policies", FileText, t("nav.policies")],
   ];
   return (
     <aside className="side">
@@ -16,20 +17,20 @@ export default function Sidebar({ view, onView }) {
         </div>
         <span>{t("app.brand")}</span>
       </div>
-      <nav className="nav">
-        {items.map(([key, Icon, label]) => (
-          <button
-            key={key}
-            className={view === key ? "on" : ""}
-            onClick={() => onView(key)}
+      <nav className="nav" aria-label={t("admin.navigation")}>
+        {items.map(([path, Icon, label]) => (
+          <NavLink
+            end
+            key={path}
+            to={path}
+            className={({ isActive }) => (isActive ? "on" : undefined)}
+            onClick={path === "/admin" ? onReview : undefined}
           >
             <Icon size={18} />
             <span>{label}</span>
-          </button>
+          </NavLink>
         ))}
       </nav>
     </aside>
   );
 }
-
-Sidebar.propTypes = { view: PropTypes.string, onView: PropTypes.func };

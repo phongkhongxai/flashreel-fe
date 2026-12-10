@@ -16,6 +16,7 @@ export default function ReviewReasonForm({
           <button
             key={code}
             className={selectedReason === code ? "reason on" : "reason"}
+            aria-pressed={selectedReason === code}
             disabled={isSubmitting}
             onClick={() => onReason(code)}
           >
@@ -25,6 +26,9 @@ export default function ReviewReasonForm({
       </div>
       <textarea
         className="textarea"
+        aria-label={t("admin.rejectionDetails")}
+        placeholder={t("admin.rejectionDetails")}
+        maxLength={500}
         value={customReason}
         disabled={isSubmitting}
         onChange={(event) => onCustomReason(event.target.value)}

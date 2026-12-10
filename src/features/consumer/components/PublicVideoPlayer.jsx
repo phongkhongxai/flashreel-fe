@@ -1,9 +1,10 @@
 import { useTranslation } from "react-i18next";
 import { useEffect, useRef } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Eye, Heart, MessageCircle } from "lucide-react";
 import PropTypes from "prop-types";
 import CommentPanel from "./CommentPanel";
+import ReelVideoSurface from "./ReelVideoSurface";
 import usePublicVideo from "../hooks/usePublicVideo";
 import { fmt } from "../utils/formatCount";
 import styles from "./PublicVideoPlayer.module.css";
@@ -11,7 +12,9 @@ import styles from "./PublicVideoPlayer.module.css";
 export default function PublicVideoPlayer({ user, chatEnabled }) {
   const { t } = useTranslation();
   const { id, userId } = useParams();
-  const state = usePublicVideo(id, user);
+  const [query] = useSearchParams();
+  const targetComment = query.get("comment");
+  const state = usePublicVideo(id, user, targetComment);
   const player = useRef(null);
   useEffect(() => {
     const pauseWhenHidden = () => {
@@ -34,7 +37,11 @@ export default function PublicVideoPlayer({ user, chatEnabled }) {
       )}
       {state.error && (
         <div role="alert">
-          <p className="fr-error">{state.error}</p>
+          <p className="fr-error">
+            {query.has("notification") || targetComment
+              ? t("notifications.unavailable")
+              : state.error}
+          </p>
           <button className="fr-outline" onClick={state.retry}>
             {t("consumer.common.retry")}
           </button>
@@ -43,23 +50,29 @@ export default function PublicVideoPlayer({ user, chatEnabled }) {
       {video?.videoUrl && !state.error && (
         <div className={styles.layout}>
           <div>
-            <video
-              ref={player}
-              className="fr-my-video-player"
+            <ReelVideoSurface
+              playerRef={player}
+              videoId={id}
+              user={user}
+              liked={video.liked}
+              busy={state.busy}
+              onLike={() => state.onLike(video, true)}
               src={video.videoUrl}
               poster={video.coverUrl || undefined}
-              controls
               autoPlay
               muted
-              playsInline
               onPlaying={state.onPlaying}
               onError={state.onMediaError}
               onLoadedMetadata={state.onLoadedMetadata}
             >
               {t("consumer.video.unsupported")}
-            </video>
+            </ReelVideoSurface>
             <div className={styles.metadata}>
-              {chatEnabled && <Link to={"/messages?reel=" + encodeURIComponent(id)}>{t("chat.share")}</Link>}
+              {chatEnabled && (
+                <Link to={"/messages?reel=" + encodeURIComponent(id)}>
+                  {t("chat.share")}
+                </Link>
+              )}
               <span
                 aria-label={t("consumer.video.views", {
                   views: fmt(video.views),
@@ -91,6 +104,8 @@ export default function PublicVideoPlayer({ user, chatEnabled }) {
           </div>
           {state.commentsOpen && (
             <CommentPanel
+              key={id}
+              targetComment={targetComment}
               current={video}
               setComments={state.setCommentsOpen}
               onAddComment={state.onAddComment}

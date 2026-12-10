@@ -9,13 +9,14 @@ import Brand from "../components/Brand.jsx";
 import PropTypes from "prop-types";
 import LanguageSelector from "./LanguageSelector";
 import ThemeToggle from "../../../theme/ThemeToggle";
-function ConsumerSidebar({ loc, requireUser, chatEnabled, unread, theme, toggleTheme }) {
+function ConsumerSidebar({ loc, requireUser, chatEnabled, unread, theme, toggleTheme, notices }) {
   const { t } = useTranslation();
   return (
     <aside className="fr-sidebar">
       <Brand />
       <p className="fr-side-label">{t("consumer.nav.explore")}</p>
       <nav>
+        {notices}
         <Link to="/" className={loc.pathname === "/" ? "active" : ""}>
           <Home />
           <span>{t("consumer.common.home")}</span>

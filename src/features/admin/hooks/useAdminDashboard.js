@@ -18,9 +18,7 @@ function useAdminDashboard() {
   const [status, setStatus] = useState("REVIEWING");
   const [selectedId, setSelectedId] = useState("");
   const [selectedReason, setSelectedReason] = useState("SPAM");
-  const [customReason, setCustomReason] = useState(
-    t("detail.defaultCustomReason"),
-  );
+  const [customReason, setCustomReason] = useState("");
   const [detailMode, setDetailMode] = useState("review");
   const [search, setSearch] = useState("");
   const [isLoadingVideos, setIsLoadingVideos] = useState(false);
@@ -50,16 +48,6 @@ function useAdminDashboard() {
       return matchesStatus && matchesSearch;
     });
   }, [videos, search, status, t]);
-  const metrics = useMemo(
-    () => ({
-      pending: videos.filter(
-        (item) => item.status === "REVIEWING" || item.status === "UNDER_REVIEW",
-      ).length,
-      approved: videos.filter((item) => item.status === "APPROVED").length,
-      rejected: videos.filter((item) => item.status === "REJECTED").length,
-    }),
-    [videos],
-  );
   React.useEffect(() => {
     let ignore = false;
     async function loadVideos() {
@@ -86,9 +74,9 @@ function useAdminDashboard() {
             ? currentId
             : nextVideos[0]?.id || "",
         );
-      } catch (error) {
+      } catch {
         if (!ignore)
-          setVideoError(error?.message || t("messages.loadVideosFailed"));
+          setVideoError(t("messages.loadVideosFailed"));
       } finally {
         if (!ignore) setIsLoadingVideos(false);
       }
@@ -103,6 +91,8 @@ function useAdminDashboard() {
     setCurrentPage(0);
   }
   function openDetail(videoId, mode = "review") {
+    setCustomReason("");
+    setSelectedReason("SPAM");
     setSelectedId(videoId);
     setDetailMode(mode);
     setView("detail");
@@ -148,7 +138,7 @@ function useAdminDashboard() {
     pageInfo,
     selectedVideo,
     filteredVideos,
-    metrics,
+    reload: () => setRevision((value) => value + 1),
     changeStatus,
     openDetail,
     approveVideo,

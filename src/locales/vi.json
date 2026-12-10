@@ -1,4 +1,101 @@
 {
+  "admin": {
+    "navigation": "Điều hướng quản trị",
+    "logoutWarning": "Máy chủ chưa xác nhận đăng xuất. Phiên đăng nhập trên thiết bị này đã kết thúc.",
+    "notFound": "Không tìm thấy trang",
+    "retry": "Thử lại",
+    "unknownAuthor": "Không rõ tác giả",
+    "previewUnavailable": "Không có bản xem trước",
+    "rejectionDetails": "Ghi thêm lời giải thích cho tác giả (không bắt buộc)",
+    "notPublic": "Video chưa được công khai",
+    "soundLimit": "Tệp âm thanh tối đa 20 MiB, dài không quá 10 phút",
+    "soundList": "Danh sách âm thanh",
+    "composeNotification": "Soạn thông báo",
+    "connectionFailed": "Không thể kết nối khi đăng nhập. Vui lòng thử lại.",
+    "chooseSoundFile": "Chọn tệp",
+    "noSoundFile": "Chưa chọn tệp",
+    "onlyAdmins": "Khu vực này chỉ dành cho quản trị viên. Vui lòng đăng nhập bằng tài khoản quản trị.",
+    "checkingAccess": "Đang kiểm tra quyền truy cập…",
+    "accessCheckFailed": "Không thể xác minh quyền truy cập quản trị."
+  },
+  "sounds": {
+    "title": "Âm thanh",
+    "originalOnly": "Chỉ dùng âm thanh gốc",
+    "choose": "Chọn nhạc",
+    "clear": "Bỏ nhạc",
+    "original": "Âm thanh gốc",
+    "music": "Nhạc thêm vào",
+    "loading": "Đang tải âm thanh…",
+    "retry": "Thử lại",
+    "previewMix": "Phát / tạm dừng bản trộn",
+    "search": "Tìm âm thanh",
+    "empty": "Không tìm thấy âm thanh",
+    "library": "Thư viện âm thanh",
+    "name": "Tên âm thanh",
+    "audioFile": "Tệp âm thanh",
+    "fileLimit": "Tối đa 20 MiB và 10 phút",
+    "uploading": "Đang tải lên…",
+    "add": "Thêm âm thanh",
+    "failed": "Không thể thực hiện thao tác âm thanh",
+    "active": "Hiện trong thư viện",
+    "archived": "Đã ẩn",
+    "preview": "Nghe thử",
+    "archive": "Ẩn khỏi thư viện",
+    "restore": "Hiện lại"
+  },
+  "notifications": {
+    "title": "Thông báo",
+    "all": "Tất cả",
+    "comments": "Bình luận",
+    "likes": "Lượt thích",
+    "messages": "Tin nhắn",
+    "followers": "Người theo dõi",
+    "mentions": "Lượt nhắc và gắn thẻ",
+    "other": "Khác",
+    "refresh": "Làm mới",
+    "readAll": "Đánh dấu tất cả đã đọc",
+    "unavailable": "Nội dung không khả dụng",
+    "failed": "Thao tác thất bại",
+    "loading": "Đang tải…",
+    "empty": "Chưa có thông báo",
+    "unread": "Chưa đọc",
+    "system": "Hệ thống",
+    "COMMENT": "đã bình luận reel của bạn.",
+    "REPLY": "đã trả lời bình luận của bạn.",
+    "MENTION": "đã nhắc đến bạn trong bình luận.",
+    "REEL_LIKE": "đã thích reel của bạn.",
+    "COMMENT_LIKE": "đã thích bình luận của bạn.",
+    "REPLY_LIKE": "đã thích câu trả lời của bạn.",
+    "MESSAGE": "đã gửi tin nhắn cho bạn.",
+    "FOLLOW": "đã theo dõi bạn.",
+    "APPROVED": "đã duyệt reel của bạn.",
+    "REJECTED": "đã từ chối reel của bạn.",
+    "TAKEN_DOWN": "đã gỡ reel của bạn.",
+    "SYSTEM": "đã gửi thông báo.",
+    "deletedComment": "Bình luận đã bị xóa",
+    "replyTo": "trả lời @{{name}}",
+    "sending": "Đang gửi…",
+    "reply": "Trả lời",
+    "edit": "Chỉnh sửa",
+    "hideReplies": "Ẩn câu trả lời",
+    "viewReplies": "Xem {{count}} câu trả lời",
+    "mentionLimit": "Bạn có thể nhắc đến tối đa 10 người.",
+    "replying": "Đang trả lời @{{name}}",
+    "adminTitle": "Gửi thông báo",
+    "adminBack": "Về trang quản trị",
+    "adminContent": "Nội dung",
+    "adminAudience": "Người nhận",
+    "adminSingle": "Một tài khoản",
+    "adminAll": "Tất cả tài khoản đang hoạt động",
+    "adminSearch": "Tìm theo tên người dùng",
+    "adminSend": "Gửi",
+    "adminConfirm": "Gửi đến tất cả tài khoản đang hoạt động?",
+    "adminRecent": "Các đợt gửi gần đây",
+    "adminSending": "Đang gửi",
+    "adminCompleted": "Hoàn tất",
+    "adminDelivered": "Đã gửi tới {{count}} tài khoản",
+    "adminBroadcast": "Xác nhận gửi toàn hệ thống"
+  },
   "theme": { "dark": "Chế độ tối", "light": "Chế độ sáng" },
   "chat": {
     "settings": "Cài đặt tin nhắn",
@@ -78,13 +175,13 @@
     "video": "Video"
   },
   "app": {
-    "title": "Bảng điều phối duyệt video",
-    "subtitle": "Tiếng Việt / English / 中文 · Một vai trò quản trị viên",
+    "title": "Quản trị FlashReel",
+    "subtitle": "Duyệt video và quản lý nội dung trên FlashReel.",
     "brand": "FlashReel"
   },
   "nav": {
     "review": "Duyệt video",
-    "detail": "Chi tiết duyệt",
+    "detail": "Chi tiết video",
     "policies": "Trung tâm chính sách"
   },
   "language": {
@@ -94,42 +191,42 @@
     "chinese": "中文"
   },
   "search": {
-    "placeholder": "Tìm tiêu đề hoặc email"
+    "placeholder": "Tìm trong trang này"
   },
   "button": {
     "login": "Đăng nhập",
     "review": "Duyệt",
     "view": "Xem",
     "preview": "Xem trước",
-    "backToList": "Quay lại danh sách duyệt",
-    "approve": "Phê duyệt và công khai",
+    "backToList": "Quay lại danh sách video",
+    "approve": "Duyệt và công khai",
     "reject": "Từ chối và gửi lý do",
     "saveNote": "Lưu ghi chú",
     "publishNewVersion": "Phát hành phiên bản mới",
     "logout": "Đăng xuất",
-    "loggingIn": "Đang đăng nhập...",
-    "approving": "Đang phê duyệt...",
-    "rejecting": "Đang từ chối...",
-    "loggingOut": "Đang đăng xuất...",
-    "previous": "Trước",
-    "next": "Tiếp",
+    "loggingIn": "Đang đăng nhập…",
+    "approving": "Đang duyệt…",
+    "rejecting": "Đang từ chối…",
+    "loggingOut": "Đang đăng xuất…",
+    "previous": "Trang trước",
+    "next": "Trang sau",
     "takeDown": "Gỡ video",
-    "takingDown": "Đang gỡ video..."
+    "takingDown": "Đang gỡ video…"
   },
   "auth": {
     "loginTitle": "Đăng nhập quản trị",
-    "loginSubtitle": "Đăng nhập để duyệt video người dùng FlashReel.",
-    "usernameEmail": "Tên người dùng / Email",
+    "loginSubtitle": "Sử dụng tài khoản quản trị để truy cập FlashReel.",
+    "usernameEmail": "Tên đăng nhập hoặc email",
     "usernameEmailPlaceholder": "admin@flashreel.vn",
     "usernameRequired": "Vui lòng nhập tên người dùng hoặc email.",
     "emailInvalid": "Vui lòng nhập địa chỉ email hợp lệ.",
-    "loginHint": "Dung tai khoan quan tri da cau hinh tren API server.",
+    "loginHint": "Sử dụng tài khoản quản trị của bạn.",
     "protectedRedirect": "Vui lòng đăng nhập để tiếp tục.",
-    "signedInAs": "Đã đăng nhập: {{name}}",
-    "password": "Mat khau",
-    "passwordPlaceholder": "Nhap mat khau",
-    "passwordRequired": "Vui long nhap mat khau.",
-    "loginFailed": "Dang nhap that bai. Vui long kiem tra tai khoan va mat khau."
+    "signedInAs": "Đã đăng nhập bằng tài khoản {{name}}",
+    "password": "Mật khẩu",
+    "passwordPlaceholder": "Nhập mật khẩu",
+    "passwordRequired": "Vui lòng nhập mật khẩu.",
+    "loginFailed": "Không thể đăng nhập. Vui lòng kiểm tra tài khoản và mật khẩu."
   },
   "metric": {
     "pending": "Chờ duyệt",
@@ -140,10 +237,10 @@
   },
   "status": {
     "UNDER_REVIEW": "Đang duyệt",
-    "APPROVED": "Đã phê duyệt",
+    "APPROVED": "Đã duyệt",
     "REJECTED": "Đã từ chối",
     "DELETED": "Đã gỡ xuống",
-    "REVIEWING": "Đang duyệt",
+    "REVIEWING": "Chờ duyệt",
     "TAKEN_DOWN": "Đã gỡ xuống"
   },
   "reason": {
@@ -154,11 +251,11 @@
     "LOW_QUALITY": "Chất lượng kém hoặc nội dung không phù hợp",
     "OTHER": "Khác",
     "COPYRIGHT": "Rủi ro bản quyền",
-    "INAPPROPRIATE_CONTENT": "ội dung không phù hợp",
+    "INAPPROPRIATE_CONTENT": "Nội dung không phù hợp",
     "SPAM": "Quảng cáo hoặc spam"
   },
   "table": {
-    "reviewList": "Danh sách duyệt",
+    "reviewList": "Danh sách video",
     "video": "Video",
     "author": "Tác giả",
     "uploadedAt": "Thời gian tải lên",
@@ -169,7 +266,7 @@
     "views": "Lượt xem",
     "likes": "Lượt thích",
     "comments": "Bình luận",
-    "loading": "Dang tai video...",
+    "loading": "Đang tải video…",
     "pageInfo": "Trang {{page}} / {{totalPages}} · {{totalElements}} video"
   },
   "detail": {
@@ -183,10 +280,10 @@
     "pendingRanking": "Sẽ tham gia xếp hạng độ phổ biến sau khi được duyệt",
     "firstFrameCover": "Ảnh bìa mặc định từ khung hình đầu tiên",
     "rejectReason": "Lý do từ chối",
-    "rejectNote": "Lý do sẽ được gửi về mục Video của tôi trong ứng dụng. Người dùng có thể xem video gốc và gửi video mới.",
+    "rejectNote": "Tác giả sẽ thấy lý do từ chối trong mục Video của tôi và có thể gửi video để duyệt lại.",
     "reviewActions": "Thao tác duyệt",
     "defaultCustomReason": "Video có mã QR quảng cáo chưa được giải thích rõ. Vui lòng xóa hướng dẫn thương mại và gửi lại.",
-    "platformActions": "Thao tac nen tang"
+    "platformActions": "Quản lý hiển thị"
   },
   "policy": {
     "privacyTitle": "Chính sách quyền riêng tư · v1.2",
@@ -212,8 +309,8 @@
   },
   "messages": {
     "rejectionExample": "Quảng cáo hoặc spam. Video chứa mã QR quảng cáo chưa được giải thích rõ.",
-    "loadVideosFailed": "Khong tai duoc video tu API.",
-    "reviewActionFailed": "Khong gui duoc thao tac duyet."
+    "loadVideosFailed": "Không tải được danh sách video.",
+    "reviewActionFailed": "Không thể cập nhật trạng thái video. Vui lòng thử lại."
   },
   "consumer": {
     "common": {
@@ -334,6 +431,11 @@
       "bigStories": "câu chuyện thật lớn"
     },
     "upload": {
+      "videoFile": "Tệp video",
+      "chooseFile": "Chọn tệp",
+      "changeFile": "Đổi tệp",
+      "details": "Thông tin video",
+      "keepVideo": "Bạn có thể giữ tệp hiện tại hoặc chọn video khác.",
       "taskLabel": "Tiến trình đăng video",
       "background": "Đang tải video lên",
       "complete": "Video đã gửi duyệt",
@@ -351,7 +453,7 @@
       "formats": "MP4 hoặc MOV · 5 giây – 3 phút · tối đa 300 MB",
       "videoTitle": "Tiêu đề video",
       "placeholder": "Thêm một dòng mô tả cho video...",
-      "reviewNote": "✦ Video của bạn sẽ được xét duyệt trước khi xuất hiện trên FlashReel.",
+      "reviewNote": "Video của bạn sẽ được xét duyệt trước khi xuất hiện trên FlashReel.",
       "submitting": "Đang gửi...",
       "resubmitReview": "Gửi lại để duyệt",
       "submitReview": "Gửi video để duyệt",
@@ -377,6 +479,11 @@
       "noVideos": "Chưa có video công khai."
     },
     "myVideos": {
+      "filterLabel": "Lọc theo trạng thái",
+      "emptyFilter": "Chưa có video ở trạng thái này.",
+      "showAll": "Xem tất cả",
+      "views": "Lượt xem",
+      "likes": "Lượt thích",
       "description": "Theo dõi hành trình của những câu chuyện bạn chia sẻ.",
       "all": "Tất cả",
       "credit": "Video của bạn · FlashReel",

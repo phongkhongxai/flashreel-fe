@@ -1,11 +1,14 @@
 import useLoginPage from "../features/admin/hooks/useLoginPage.js";
 import { Navigate } from "react-router-dom";
 import { Languages, LogIn, Play, ShieldCheck } from "lucide-react";
-export default function LoginPage() {
+import ThemeToggle from "../theme/ThemeToggle";
+export default function LoginPage({ theme, toggleTheme }) {
   const {
     t,
     i18n,
-    isAuthenticated,
+    authorized,
+    checking,
+    adminOnly,
     identifier,
     setIdentifier,
     password,
@@ -15,10 +18,9 @@ export default function LoginPage() {
     isSubmitting,
     returnTo,
     changeLanguage,
-    validate,
     submit,
   } = useLoginPage();
-  if (isAuthenticated) {
+  if (authorized) {
     return <Navigate to={returnTo} replace />;
   }
   return (
@@ -39,9 +41,10 @@ export default function LoginPage() {
 
       <section className="loginPanel" aria-labelledby="login-title">
         <div className="loginTools">
-          <label className="selectBox" aria-label={t("language.label")}>
+          <label className="selectBox">
             <Languages size={17} />
             <select
+              aria-label={t("language.label")}
               value={i18n.resolvedLanguage || i18n.language}
               disabled={isSubmitting}
               onChange={changeLanguage}
@@ -51,6 +54,7 @@ export default function LoginPage() {
               <option value="zh">{t("language.chinese")}</option>
             </select>
           </label>
+          <ThemeToggle theme={theme} onToggle={toggleTheme} compact />
         </div>
 
         <form className="loginForm" onSubmit={submit} noValidate>
@@ -66,7 +70,6 @@ export default function LoginPage() {
               autoFocus
               disabled={isSubmitting}
               inputMode="email"
-              onBlur={() => setError(validate(identifier, password))}
               onChange={(event) => {
                 setIdentifier(event.target.value);
                 if (error) setError("");
@@ -96,15 +99,23 @@ export default function LoginPage() {
               {error}
             </div>
           )}
-          <p className="note">{t("auth.loginHint")}</p>
+          {!error && adminOnly && (
+            <div className="formError" role="alert">
+              {t("admin.onlyAdmins")}
+            </div>
+          )}
 
           <button
             className="btn primary loginButton"
-            disabled={isSubmitting}
+            disabled={isSubmitting || checking}
             type="submit"
           >
             <LogIn size={18} />
-            {isSubmitting ? t("button.loggingIn") : t("button.login")}
+            {checking
+              ? t("admin.checkingAccess")
+              : isSubmitting
+                ? t("button.loggingIn")
+                : t("button.login")}
           </button>
         </form>
       </section>

@@ -10,6 +10,16 @@ export function login(
     auth: false,
   });
 }
+export function adminLogin(
+  username: string,
+  password: string,
+): Promise<AuthenticationResponse> {
+  return request("/auth/admin/login", {
+    method: "POST",
+    body: { username, password },
+    auth: false,
+  });
+}
 export function authenticateOutbound(
   code: string,
   codeVerifier: string,

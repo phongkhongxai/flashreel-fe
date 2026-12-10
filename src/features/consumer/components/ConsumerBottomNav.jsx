@@ -8,7 +8,7 @@ import { UserRound } from "lucide-react";
 import PropTypes from "prop-types";
 import LanguageSelector from "./LanguageSelector";
 import ThemeToggle from "../../../theme/ThemeToggle";
-function ConsumerBottomNav({ requireUser, chatEnabled, unread, theme, toggleTheme }) {
+function ConsumerBottomNav({ requireUser, chatEnabled, unread, theme, toggleTheme, notices }) {
   const { t } = useTranslation();
   return (
     <nav className="fr-bottom">
@@ -17,6 +17,7 @@ function ConsumerBottomNav({ requireUser, chatEnabled, unread, theme, toggleThem
         <span>{t("consumer.common.home")}</span>
       </Link>
       {chatEnabled && <Link to="/messages"><MessageCircle /><span>{t("chat.title")} {unread || ""}</span></Link>}
+      {notices}
       <button onClick={() => requireUser("/upload")}>
         <span className="fr-plus">
           <Plus />

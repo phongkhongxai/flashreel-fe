@@ -16,10 +16,10 @@ export default function useMyVideos() {
     filter,
     setFilter,
     page: { hasNext: Boolean(query.hasNextPage) },
-    loading:
-      query.isLoading ||
-      (query.isFetching && !query.currentData) ||
-      query.isFetchingNextPage,
+    loading: query.isLoading || (query.isFetching && !query.currentData),
+    loadingMore: query.isFetchingNextPage,
+    retry: () =>
+      query.isFetchNextPageError ? query.fetchNextPage() : query.refetch(),
     error: query.error?.message || "",
     loadMore: () => {
       if (query.hasNextPage && !query.isFetchingNextPage) query.fetchNextPage();

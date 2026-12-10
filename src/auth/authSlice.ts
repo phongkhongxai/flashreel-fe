@@ -2,6 +2,7 @@ import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import { AUTH_USER_KEY, tokenStore } from "./tokenStore";
 import type { UserResponse, AuthenticationResponse } from "../types/api";
 import {
+  adminLogin as adminLoginRequest,
   authenticateOutbound,
   login as loginRequest,
   logout as logoutRequest,
@@ -75,6 +76,15 @@ export const login =
     const generation = tokenStore.getGeneration();
     return persist(
       await loginRequest(username, password),
+      generation,
+      dispatch,
+    );
+  };
+export const loginAsAdmin =
+  (username: string, password: string) => async (dispatch: any) => {
+    const generation = tokenStore.getGeneration();
+    return persist(
+      await adminLoginRequest(username, password),
       generation,
       dispatch,
     );

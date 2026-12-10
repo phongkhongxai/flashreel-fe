@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { LANGUAGE_STORAGE_KEY } from "../../../i18n";
 import { useAuth } from "../../../auth";
-function useHeader({ search, onSearch }) {
+function useHeader() {
   const { t, i18n } = useTranslation();
   const { logout, user } = useAuth();
   const navigate = useNavigate();
@@ -18,7 +18,7 @@ function useHeader({ search, onSearch }) {
     try {
       await logout().catch(() =>
         window.alert(
-          "Không thể xác nhận đăng xuất trên máy chủ. Phiên trên thiết bị đã được xóa.",
+          t("admin.logoutWarning"),
         ),
       );
       navigate("/admin/login", {

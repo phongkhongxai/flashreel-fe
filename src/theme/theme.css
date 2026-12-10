@@ -6,8 +6,6 @@
 .theme-toggle:hover { background: #f4f6fa; }
 .theme-toggle:focus-visible { outline: 2px solid #ff4d67; outline-offset: 2px; }
 .fr-side-footer .theme-toggle { margin-bottom: 8px; }
-.admin-theme-control { position: fixed; right: 16px; bottom: 16px; z-index: 50; }
-.admin-theme-control .theme-toggle { width: auto; box-shadow: 0 4px 18px #0002; }
 html[data-theme="dark"] {
   --bg: #10141d; --panel: #1b2230; --ink: #eef1f7; --muted: #aeb9ca; --line: #333d50;
 }

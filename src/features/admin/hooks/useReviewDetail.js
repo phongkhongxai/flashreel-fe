@@ -30,8 +30,8 @@ function useReviewDetail({
     setActionError("");
     try {
       await action();
-    } catch (error) {
-      setActionError(error?.message || t("messages.reviewActionFailed"));
+    } catch {
+      setActionError(t("messages.reviewActionFailed"));
     } finally {
       setSubmittingAction("");
     }
