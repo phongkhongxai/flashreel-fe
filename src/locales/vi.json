@@ -97,6 +97,25 @@
     "adminBroadcast": "Xác nhận gửi toàn hệ thống"
   },
   "theme": { "dark": "Chế độ tối", "light": "Chế độ sáng" },
+  "reelSearch": {
+    "backToResults": "Về kết quả tìm kiếm",
+    "title": "Tìm kiếm",
+    "placeholder": "Tìm tiêu đề, #hashtag, @username hoặc nhạc",
+    "categories": "Loại kết quả tìm kiếm",
+    "all": "Tất cả",
+    "reels": "Reel",
+    "hashtags": "Hashtag",
+    "users": "Tài khoản",
+    "sounds": "Âm thanh",
+    "prompt": "Nhập từ khóa để tìm kiếm.",
+    "empty": "Không tìm thấy kết quả.",
+    "failed": "Không tải được kết quả tìm kiếm.",
+    "viewAll": "Xem tất cả",
+    "reelCount": "{{count}} Reel",
+    "reelsUsingSound": "Xem Reel dùng âm thanh này",
+    "reelsFor": "Reel · {{name}}",
+    "clearFilter": "Xóa bộ lọc"
+  },
   "chat": {
     "settings": "Cài đặt tin nhắn",
     "pushEnabled": "Đã bật thông báo đẩy.",
@@ -417,6 +436,7 @@
       "scroll": "Cuộn để khám phá thêm ↓"
     },
     "video": {
+      "interactionsAfterApproval": "Bạn có thể thích, bình luận và chia sẻ khi Reel được duyệt.",
       "unmute": "Bật âm thanh",
       "mute": "Tắt âm thanh",
       "pause": "Tạm dừng",
@@ -431,6 +451,7 @@
       "bigStories": "câu chuyện thật lớn"
     },
     "upload": {
+      "hashtagHelp": "Thêm hashtag vào tiêu đề, ví dụ {{example}}.",
       "videoFile": "Tệp video",
       "chooseFile": "Chọn tệp",
       "changeFile": "Đổi tệp",

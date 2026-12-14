@@ -15,7 +15,7 @@ import type {
 type Scope = { sessionVersion: number };
 type VideoArg = Scope & { id: string };
 type Page<T> = CursorPage<T>;
-type ConsumerVideo = (VideoResponse | VideoPlaybackResponse) & {
+export type ConsumerVideo<T extends VideoResponse | VideoPlaybackResponse = VideoResponse> = T & {
   author: string;
   likes: number;
   views: number;
@@ -33,9 +33,9 @@ type QueryRequest = {
 };
 type QueryError = { status?: number; code?: number; message: string };
 
-export function mapVideo(
-  v: VideoResponse | VideoPlaybackResponse,
-): ConsumerVideo {
+export function mapVideo<T extends VideoResponse | VideoPlaybackResponse>(
+  v: T,
+): ConsumerVideo<T> {
   const playback = v as VideoPlaybackResponse;
   return {
     ...v,
@@ -100,6 +100,7 @@ export const consumerRtkApi = createApi({
     "Follow",
     "Notifications",
     "Thread",
+    "SearchReel",
   ],
   keepUnusedDataFor: 60,
   endpoints: (build) => ({
@@ -186,7 +187,7 @@ export const consumerRtkApi = createApi({
         { type: "Comments", id: arg.id },
       ],
     }),
-    playback: build.query<ConsumerVideo, VideoArg>({
+    playback: build.query<ConsumerVideo<VideoPlaybackResponse>, VideoArg>({
       query: (arg) => ({
         path: `/videos/${enc(arg.id)}/playback`,
         sessionVersion: arg.sessionVersion,
@@ -239,6 +240,7 @@ export const consumerRtkApi = createApi({
         options: { method: arg.liked ? "POST" : "DELETE" },
         sessionVersion: arg.sessionVersion,
       }),
+      invalidatesTags: (_result, error, arg) => error ? [] : [{ type: "SearchReel", id: arg.id }],
       async onQueryStarted(arg, { dispatch, getState, queryFulfilled }) {
         if (arg.sessionVersion !== tokenStore.getGeneration()) return;
         const key = `${arg.sessionVersion}:like:${arg.id}`;

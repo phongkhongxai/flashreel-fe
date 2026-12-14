@@ -73,7 +73,9 @@ Admin moderation uses `/admin/videos` with offset pagination. Backend does not p
 
 Consumer routes use the backend configured by VITE_API_BASE_URL. Feed, latest videos, my videos and comments use cursor pagination. Signed media URLs are used directly.
 
-Run API contract tests with `node --test tests/api-integration.test.mjs`.
+Run API contract tests with `node --test tests/api-integration.test.mts`.
+
+Use Node.js 24 to run the TypeScript tests. `npm run typecheck` runs strict checking on the app, Vite configuration, service worker, and tests.
 
 ## Consumer state
 

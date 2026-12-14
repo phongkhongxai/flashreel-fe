@@ -59,6 +59,7 @@ export type VideoResponse = {
 };
 
 export type VideoPlaybackResponse = {
+  streamUrl?: string | null;
   id: string;
   title: string;
   videoUrl: string;
@@ -154,7 +155,7 @@ export type CursorPage<T> = {
 export type CommentResponse = {
   id: string;
   videoId: string;
-  authorId: string;
+  authorId: string | null;
   authorNickname: string | null;
   authorAvatar: string | null;
   content: string;

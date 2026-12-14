@@ -1,0 +1,105 @@
+.viewer {
+  display: grid;
+  grid-template-columns: minmax(0, 420px) auto;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 3vw, 22px);
+  padding: 20px clamp(12px, 4vw, 36px) 84px;
+}
+
+.viewer :global(.fr-page) {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+@media (min-width: 1200px) {
+  .viewer:has(:global(.fr-comment-backdrop)) {
+    grid-template-columns: minmax(0, 744px) auto;
+  }
+}
+
+@media (max-width: 1199px) {
+  .viewer :global(.fr-comment-backdrop) {
+    height: 100dvh;
+    margin-top: 0;
+  }
+}
+
+.viewer :global(.fr-comment-list) {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+}
+
+.viewer :global([data-reel-tap-surface]),
+.viewer video {
+  touch-action: pan-x;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  position: relative;
+  gap: 9px;
+  align-self: center;
+}
+
+.controls button {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.controls button:hover:not(:disabled) {
+  background: #f2f4f8;
+}
+
+.controls button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.controls button:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+
+.controls p,
+.error {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  width: max-content;
+  max-width: 200px;
+  font-size: 12px;
+}
+
+.error {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+}
+
+:global(html[data-theme="dark"]) .controls button,
+:global(html[data-theme="dark"]) .error {
+  background: #222c3c;
+}
+
+:global(html[data-theme="dark"]) .controls button:hover:not(:disabled) {
+  background: #304055;
+}

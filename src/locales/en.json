@@ -97,6 +97,26 @@
     "adminBroadcast": "Confirm broadcast"
   },
   "theme": { "dark": "Dark mode", "light": "Light mode" },
+  "reelSearch": {
+    "backToResults": "Back to search results",
+    "title": "Search",
+    "placeholder": "Search titles, #hashtags, @usernames or sounds",
+    "categories": "Search result categories",
+    "all": "All",
+    "reels": "Reels",
+    "hashtags": "Hashtags",
+    "users": "Accounts",
+    "sounds": "Sounds",
+    "prompt": "Enter a keyword to search.",
+    "empty": "No results found.",
+    "failed": "Could not load search results.",
+    "viewAll": "View all",
+    "reelCount_one": "{{count}} reel",
+    "reelCount_other": "{{count}} reels",
+    "reelsUsingSound": "View reels using this sound",
+    "reelsFor": "Reels · {{name}}",
+    "clearFilter": "Clear filter"
+  },
   "chat": {
     "settings": "Message settings",
     "pushEnabled": "Push notifications are enabled.",
@@ -417,6 +437,7 @@
       "scroll": "Scroll to discover more ↓"
     },
     "video": {
+      "interactionsAfterApproval": "Likes, comments and sharing are available once the reel is approved.",
       "unmute": "Unmute",
       "mute": "Mute",
       "pause": "Pause",
@@ -431,6 +452,7 @@
       "bigStories": "big stories"
     },
     "upload": {
+      "hashtagHelp": "Add a hashtag to the title, such as {{example}}.",
       "videoFile": "Video file",
       "chooseFile": "Choose file",
       "changeFile": "Replace file",

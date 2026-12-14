@@ -97,6 +97,25 @@
     "adminBroadcast": "確認廣播"
   },
   "theme": { "dark": "深色模式", "light": "淺色模式" },
+  "reelSearch": {
+    "backToResults": "返回搜尋結果",
+    "title": "搜尋",
+    "placeholder": "搜尋標題、#主題標籤、@使用者名稱或音樂",
+    "categories": "搜尋結果類別",
+    "all": "全部",
+    "reels": "短片",
+    "hashtags": "主題標籤",
+    "users": "帳號",
+    "sounds": "音訊",
+    "prompt": "請輸入關鍵字。",
+    "empty": "找不到搜尋結果。",
+    "failed": "無法載入搜尋結果。",
+    "viewAll": "查看全部",
+    "reelCount": "{{count}} 部短片",
+    "reelsUsingSound": "查看使用此音訊的短片",
+    "reelsFor": "短片 · {{name}}",
+    "clearFilter": "清除篩選"
+  },
   "chat": {
     "settings": "訊息設定",
     "pushEnabled": "已開啟推播通知。",
@@ -417,6 +436,7 @@
       "scroll": "滚动探索更多 ↓"
     },
     "video": {
+      "interactionsAfterApproval": "短片審核通過後即可按讚、留言和分享。",
       "unmute": "开启声音",
       "mute": "静音",
       "pause": "暂停",
@@ -431,6 +451,7 @@
       "bigStories": "精彩故事"
     },
     "upload": {
+      "hashtagHelp": "可在標題中加入主題標籤，例如 {{example}}。",
       "videoFile": "影片檔案",
       "chooseFile": "選擇檔案",
       "changeFile": "更換檔案",

@@ -6,8 +6,8 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
-    "test": "node --test tests/*.test.mjs",
-    "typecheck": "tsc --noEmit --skipLibCheck --moduleResolution bundler --target es2022 --module esnext --allowJs --checkJs false --jsx react-jsx src/vite-env.d.ts src/store.ts src/auth/authSlice.ts src/features/admin/services/adminSessionApi.ts src/features/consumer/services/consumerRtkApi.ts src/features/consumer/services/notificationApi.ts src/features/consumer/services/threadApi.ts",
+    "test": "node --test tests/*.test.mts",
+    "typecheck": "tsc -p tsconfig.json",
     "preview": "vite preview --host 0.0.0.0"
   },
   "dependencies": {
@@ -24,6 +24,11 @@
     "vite": "latest"
   },
   "devDependencies": {
+    "@types/jsdom": "^30.0.0",
+    "@types/node": "^24.19.5",
+    "@types/prop-types": "^15.7.15",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "jsdom": "^31.0.1",
     "prettier": "^3.9.10",
     "typescript": "^6.0.3"

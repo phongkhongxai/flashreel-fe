@@ -1,14 +1,14 @@
 import { consumerRtkApi } from "./consumerRtkApi";
 
 type Scope = { sessionVersion: number };
-type Destination = {
+export type Destination = {
   type: "chat" | "profile" | "own-video" | "reel";
   id: string;
   authorId?: string;
   commentId?: string;
   thumbnail?: string;
 };
-type Entry = {
+export type Entry = {
   id: string;
   kind: string;
   content: string | null;

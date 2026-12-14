@@ -157,6 +157,13 @@
   font-weight: 650;
   color: var(--ink);
 }
+.page .hashtagHelp {
+  margin: 6px 0 0;
+  font-size: 0.8rem;
+  color: inherit;
+  opacity: 0.75;
+}
+
 .page .titleField small {
   color: var(--studio-muted);
   font-variant-numeric: tabular-nums;
